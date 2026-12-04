@@ -49,7 +49,7 @@ const marcellus = Marcellus({
 });
 
 export const metadata: Metadata = {
-  title: "World of Madhavan — Product Designer & Systems Builder",
+  title: "Madhavan - Designer",
   description:
     "Interactive monument and product archive of Madhavan Chandran — Clinical Systems (Māvanta), State Agri-Commerce (TNAU), EdTech, Retail POS, and Kural AAC.",
 };

@@ -1274,6 +1274,55 @@ export function PaintingHomeClient() {
                   )}
                 </button>
               </div>
+
+              {/* Black Social Brand Marks (Behance, Medium, LinkedIn) */}
+              <div className="pt-5 flex flex-wrap items-center gap-6 text-[#1F1A14]">
+                <a
+                  href="https://www.behance.net/madhavan7393"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Behance"
+                  className="paint-focus inline-flex items-center hover:opacity-70 transition-opacity"
+                >
+                  <svg viewBox="0 0 88 20" className="h-[17px] w-auto fill-current" aria-hidden="true">
+                    <text x="0" y="16" fontFamily="Plus Jakarta Sans, system-ui, sans-serif" fontWeight="800" fontSize="17" letterSpacing="-0.03em">
+                      Bēhance
+                    </text>
+                  </svg>
+                </a>
+
+                <a
+                  href="https://madhavan7393.medium.com/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Medium"
+                  className="paint-focus inline-flex items-center gap-1.5 hover:opacity-70 transition-opacity"
+                >
+                  <svg viewBox="0 0 26 16" className="h-[14px] w-auto fill-current" aria-hidden="true">
+                    <circle cx="7" cy="8" r="7" />
+                    <ellipse cx="18" cy="8" rx="3.4" ry="6.2" />
+                    <ellipse cx="24" cy="8" rx="1.4" ry="5.4" />
+                  </svg>
+                  <span className="font-serif text-[16px] font-bold tracking-tight leading-none">Medium</span>
+                </a>
+
+                <a
+                  href="https://www.linkedin.com/in/madhavan7393/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="LinkedIn"
+                  className="paint-focus inline-flex items-center gap-0.5 hover:opacity-70 transition-opacity"
+                >
+                  <span className="font-sans text-[16px] font-bold tracking-tight leading-none">Linked</span>
+                  <span className="inline-flex items-center justify-center rounded-[3px] bg-[#1F1A14] text-[#F2ECE1] font-sans text-[13px] font-extrabold leading-none px-1 py-0.5">
+                    in
+                  </span>
+                </a>
+              </div>
+
+              <p className="pt-3 text-xs sm:text-[13px] text-[#5C5245]">
+                Designed &amp; Built with ❤️ debated with AI in Google Antigravity
+              </p>
             </div>
           </div>
 

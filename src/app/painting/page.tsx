@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { PaintingHomeClient } from "@/components/PaintingHomeClient";
 
 export const metadata: Metadata = {
-  title: "Madhavan: Painted Fresco Edition",
+  title: "Madhavan - Designer",
   description:
     "7 years of shipping products across e-learning, POS, AI, and government: illustrated limestone fresco prototype.",
 };

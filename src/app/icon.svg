@@ -1,4 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <rect width="64" height="64" rx="18" fill="#4f26e8"/>
-  <text x="50%" y="54%" dominant-baseline="central" text-anchor="middle" fill="#ffffff" font-family="Georgia, serif" font-style="italic" font-size="36" font-weight="400">M</text>
+  <circle cx="32" cy="32" r="30" fill="#EAE2CF"/>
+  <g stroke="#1F1A14" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M23 16c0-2 2.5-3 6-3s6 1 6 3c0 2-1.2 4-1.2 4 3.5 3.5 7 11 9.5 18l3 6.5-5.5 1.5-4.5-6.5v7.5H23.5l3.5-4.5v-8c-2.5-3-4-7.5-4-12.5 0-3 1.5-5 1.5-5s-1.5-.8-1.5-2z"/>
+    <path d="M26 17.5l2.5 2 2.5-2"/>
+    <path d="M31.5 26.5c3.2 2.5 6 7 7.5 12"/>
+  </g>
 </svg>
