@@ -331,28 +331,25 @@ export function RosettaChronicleSection({
       <div className="relative z-10 max-w-[1220px] mx-auto space-y-12">
         {/* Section Header + Register Switcher */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-6 border-b border-[#d4c4a8]">
-          <div className="space-y-2.5 max-w-2xl">
-            <div className="flex items-center gap-3">
+          <div className="space-y-4 max-w-[760px]">
+            <span className="trustt-badge border border-[#d8cab2] bg-[#fffcf6] text-[#1a1815]">
               <span
-                className="font-hieroglyph text-2xl sm:text-[26px] leading-none text-[#8a5d14] select-none"
+                className="font-hieroglyph text-lg leading-none text-[#8a5d14] select-none"
                 aria-hidden="true"
               >
                 {"\u{13250}\u{133DE}\u{1309D}"}
               </span>
-              <p className="font-mono-tech text-[10.5px] uppercase tracking-[0.22em] text-[#8a5d14]">
-                Rosetta Chronicle · Carved Stone to Living Papyrus
-              </p>
-            </div>
+              Rosetta Chronicle
+            </span>
             <h2
               id="chronicle-heading"
-              className="font-monument text-3xl sm:text-5xl font-bold text-[#1a1815] tracking-[0.03em] leading-[1.06]"
+              className="trustt-display text-[#1a1815]"
             >
-              First carved to endure.
-              <br className="hidden sm:inline" /> Then inked to run.
+              First carved to endure. Then inked to run.
             </h2>
-            <p className="font-sans text-sm sm:text-base text-[#4e463c] max-w-[58ch] leading-relaxed">
+            <p className="trustt-body text-[#4d5350] max-w-[620px]">
               Ancient Egyptian builders paired sacred stone geometry with swift{" "}
-              <span className="font-semibold text-[#1a1815]">Hieratic</span> reed-ink on papyrus to run real granaries and irrigation. My engineering works the exact same way.
+              <span className="font-medium text-[#1a1815]">Hieratic</span> reed-ink on papyrus to run real granaries and irrigation. My engineering works the exact same way.
             </p>
           </div>
 

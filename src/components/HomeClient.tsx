@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowUpRight, Check, Copy, Volume2, VolumeX } from "lucide-react";
 import { HomeCategory } from "./Navbar";
 import { MonumentWorldHero } from "./MonumentWorldHero";
+import { TempleDoorsShowcase } from "./TempleDoorsShowcase";
 import { RosettaChronicleSection } from "./RosettaChronicleSection";
 import { SHIPPED_CARDS } from "./CaseStudyArchiveBox";
 import { MotionGallery } from "./MotionGallery";
@@ -18,38 +19,14 @@ type DockSection = "stone" | "inside" | "chronicle" | "work" | "lab";
 
 export function HomeClient() {
   const [audioEnabled, setAudioEnabled] = useState(false);
-  const [activeDock, setActiveDock] = useState<DockSection>("stone");
+  const [headerRevealed, setHeaderRevealed] = useState(false);
   const [appendixTab, setAppendixTab] = useState<HomeCategory | null>("experiments");
   const [copiedEmail, setCopiedEmail] = useState(false);
 
   useEffect(() => {
     const onScroll = () => {
-      const lab = document.getElementById("live-lab");
-      const work = document.getElementById("work-archive");
-      const chronicle = document.getElementById("chronicle");
-      const mon = document.getElementById("monument");
-      const vh = window.innerHeight;
-      if (lab && lab.getBoundingClientRect().top < vh * 0.45) {
-        setActiveDock("lab");
-        return;
-      }
-      if (work && work.getBoundingClientRect().top < vh * 0.45) {
-        setActiveDock("work");
-        return;
-      }
-      if (chronicle && chronicle.getBoundingClientRect().top < vh * 0.55) {
-        setActiveDock("chronicle");
-        return;
-      }
-      if (mon) {
-        const rect = mon.getBoundingClientRect();
-        const total = Math.max(rect.height - vh, 1);
-        const p = Math.max(0, Math.min(1, -rect.top / total));
-        if (p > 0.2) {
-          setActiveDock("inside");
-        } else {
-          setActiveDock("stone");
-        }
+      if (window.scrollY > 36) {
+        setHeaderRevealed(true);
       }
     };
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -106,15 +83,71 @@ export function HomeClient() {
       }
     >
       {/* =================================================================== */}
-      {/* STAGES 1–2 · CREAM STONE PLINTH -> LIMESTONE COMPASS HALL           */}
+      {/* REVEALED MADHVAN.SITE-STYLE HIEROGLYPH HEADER (ZERO NAME, NO CLOCK) */}
+      {/* =================================================================== */}
+      <header
+        aria-label="Primary site navigation"
+        className={`fixed top-0 inset-x-0 z-50 transition-all duration-500 border-b border-[#d8cab2]/65 bg-[#faf6ee]/84 backdrop-blur-md ${
+          headerRevealed
+            ? "opacity-100 translate-y-0 pointer-events-auto"
+            : "opacity-0 -translate-y-full pointer-events-none"
+        }`}
+      >
+        <div className="max-w-[1220px] mx-auto px-5 sm:px-10 h-16 flex items-center justify-between gap-4">
+          {/* Left Hieroglyph Monogram Seal Only (No Name Text) */}
+          <button
+            type="button"
+            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+            aria-label="Back to top"
+            className="w-10 h-10 rounded-xl border border-[#cbb99b] bg-[#fffcf6] hover:border-[#8a5d14] flex items-center justify-center transition-colors cursor-pointer group"
+          >
+            <span
+              className="font-hieroglyph text-2xl leading-none text-[#1a1815] group-hover:text-[#8a5d14] transition-colors"
+              aria-hidden="true"
+            >
+              {"\u{13153}"}
+            </span>
+          </button>
+
+          {/* Right Hieroglyph + Label Links (madhvan.site clean split, zero clock) */}
+          <nav className="flex items-center gap-4 sm:gap-8 font-jakarta text-[14px] sm:text-[15px] font-medium text-[#4d5350]">
+            {[
+              { glyph: "\u{13250}", label: "Work", target: "temple-doors" },
+              { glyph: "\u{133DE}", label: "Experiment", target: "live-lab" },
+              { glyph: "\u{1309D}", label: "About", target: "chronicle" },
+              { glyph: "\u{13303}", label: "Contact", target: "contact-footer" },
+            ].map((item) => (
+              <button
+                key={item.label}
+                type="button"
+                onClick={() => scrollToId(item.target)}
+                className="inline-flex items-center gap-1.5 hover:text-[#1a1815] transition-colors cursor-pointer"
+              >
+                <span
+                  className="font-hieroglyph text-base leading-none text-[#8a5d14]"
+                  aria-hidden="true"
+                >
+                  {item.glyph}
+                </span>
+                <span>{item.label}</span>
+              </button>
+            ))}
+          </nav>
+        </div>
+      </header>
+
+      {/* =================================================================== */}
+      {/* STAGES 1–2 · HIEROGLYPHS -> LIGHTNING -> ABOUT MYSELF SANCTUARY     */}
       {/* =================================================================== */}
       <MonumentWorldHero
         audioEnabled={audioEnabled}
-        onToggleAudio={toggleAudio}
-        onJumpToChronicle={() => scrollToId("chronicle")}
-        onJumpToWork={() => scrollToId("work-archive")}
-        onJumpToLab={() => scrollToId("live-lab")}
+        onStrikeReveal={() => setHeaderRevealed(true)}
       />
+
+      {/* =================================================================== */}
+      {/* STAGE 2.5 · 6-DOORWAY SUNLIT TEMPLE GALLERY (`e0ebae87_1080p.mp4`)  */}
+      {/* =================================================================== */}
+      <TempleDoorsShowcase audioEnabled={audioEnabled} />
 
       {/* =================================================================== */}
       {/* STAGE 2.5 · DAYLIGHT ROSETTA CHRONICLE (NEWGARDINER + HIERATIC INK) */}
@@ -132,16 +165,16 @@ export function HomeClient() {
         className="bg-[#faf6ee] border-t border-[#d8cab2] py-20 sm:py-28 px-5 sm:px-10 scroll-mt-10"
       >
         <div className="max-w-[1220px] mx-auto space-y-12">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-[#d8cab2]">
-            <div className="space-y-2">
-              <p className="font-mono-tech text-[10.5px] uppercase tracking-[0.22em] text-[#8a5d14]">
-                Selected Works · Five Distinct Worlds
-              </p>
-              <h2 className="font-monument text-3xl sm:text-5xl font-bold text-[#1a1815] tracking-[0.03em] leading-[1.06]">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 border-b border-[#d8cab2]">
+            <div className="space-y-4">
+              <span className="trustt-badge border border-[#d8cab2] bg-[#fffcf6] text-[#1a1815]">
+                Selected Works · Five Worlds
+              </span>
+              <h2 className="trustt-display text-[#1a1815]">
                 Things I designed &amp; engineered.
               </h2>
             </div>
-            <p className="font-sans text-sm sm:text-base text-[#564e44] max-w-[44ch]">
+            <p className="trustt-body text-[#4d5350] max-w-[46ch]">
               Real software running in hospitals, agricultural mandis, engineering cohorts, kirana stores, and families’ homes.
             </p>
           </div>
@@ -213,11 +246,11 @@ export function HomeClient() {
       >
         <div className="max-w-[1220px] mx-auto space-y-10">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-[#d2c2a7]">
-            <div className="space-y-2">
-              <p className="font-mono-tech text-[10.5px] uppercase tracking-[0.22em] text-[#8a5d14]">
-                Live Bench · Interactive Toys &amp; Studies
-              </p>
-              <h2 className="font-monument text-3xl sm:text-4xl font-bold text-[#1a1815] tracking-[0.03em]">
+            <div className="space-y-4">
+              <span className="trustt-badge border border-[#d2c2a7] bg-[#fffcf6] text-[#1a1815]">
+                Live Bench · Toys &amp; Studies
+              </span>
+              <h2 className="trustt-display text-[#1a1815]">
                 Inspect the code &amp; visual craft
               </h2>
             </div>
@@ -288,7 +321,7 @@ export function HomeClient() {
       {/* =================================================================== */}
       {/* DAYLIGHT GALLERY FOOTER                                             */}
       {/* =================================================================== */}
-      <footer className="bg-[#faf6ee] border-t border-[#d8cab2] py-12 px-5 sm:px-10">
+      <footer id="contact-footer" className="bg-[#faf6ee] border-t border-[#d8cab2] py-12 px-5 sm:px-10 scroll-mt-16">
         <div className="max-w-[1220px] mx-auto space-y-6">
           <div className="flex flex-wrap items-baseline justify-between gap-4 font-essay italic text-sm text-[#564e44]">
             <span>
@@ -366,21 +399,6 @@ export function HomeClient() {
         </div>
       </footer>
 
-      {/* =================================================================== */}
-      {/* FLOATING BOTTOM-LEFT AUDIO TOGGLE                                   */}
-      {/* =================================================================== */}
-      <button
-        type="button"
-        onClick={toggleAudio}
-        aria-label="Toggle tactile mechanical audio"
-        className={`hidden md:flex fixed bottom-5 left-6 z-50 w-11 h-11 rounded-full border items-center justify-center backdrop-blur-xl transition-colors cursor-pointer ${
-          audioEnabled
-            ? "border-[#8a5d14] bg-[#8a5d14]/15 text-[#8a5d14]"
-            : "border-[#c9b99c]/75 bg-[#fffcf6]/88 text-[#564e44] hover:text-[#1a1815] shadow-[0_8px_24px_rgba(45,32,12,0.1)]"
-        }`}
-      >
-        {audioEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
-      </button>
     </div>
   );
 }

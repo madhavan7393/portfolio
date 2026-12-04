@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import {
   Cinzel,
   Cinzel_Decorative,
-  Bricolage_Grotesque,
+  Plus_Jakarta_Sans,
   Newsreader,
   IBM_Plex_Mono,
+  Marcellus,
 } from "next/font/google";
 import "./globals.css";
 import { LightboxProvider } from "@/components/LightboxProvider";
@@ -22,8 +23,8 @@ const cinzelDeco = Cinzel_Decorative({
   variable: "--font-monument-deco",
 });
 
-const bricolage = Bricolage_Grotesque({
-  weight: ["400", "500", "600", "700"],
+const plusJakarta = Plus_Jakarta_Sans({
+  weight: ["400", "500", "600", "700", "800"],
   subsets: ["latin"],
   variable: "--font-sans",
 });
@@ -41,6 +42,12 @@ const plexMono = IBM_Plex_Mono({
   variable: "--font-mono",
 });
 
+const marcellus = Marcellus({
+  weight: ["400"],
+  subsets: ["latin"],
+  variable: "--font-marcellus",
+});
+
 export const metadata: Metadata = {
   title: "World of Madhavan — Product Designer & Systems Builder",
   description:
@@ -56,7 +63,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${cinzel.variable} ${cinzelDeco.variable} ${bricolage.variable} ${newsreader.variable} ${plexMono.variable}`}
+      className={`${cinzel.variable} ${cinzelDeco.variable} ${plusJakarta.variable} ${newsreader.variable} ${plexMono.variable} ${marcellus.variable}`}
     >
       <body className="min-h-screen antialiased">
         <ThemeProvider>

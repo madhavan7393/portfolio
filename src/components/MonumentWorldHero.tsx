@@ -1,42 +1,100 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, Volume2, VolumeX } from "lucide-react";
-import { ChiseledWordmark } from "./ChiseledWordmark";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { workshopAudio } from "@/lib/workshopAudio";
 
 interface MonumentWorldHeroProps {
   audioEnabled: boolean;
-  onToggleAudio: () => void;
-  onJumpToChronicle: () => void;
-  onJumpToWork: () => void;
-  onJumpToLab: () => void;
+  onStrikeReveal: () => void;
 }
 
 /**
- * 100% Sunlit Cream Travertine Experience:
- * p 0.00–0.09: Text & side cards gently lift & clear away, leaving ONLY the rotating cream plinth.
- * p 0.06–0.32: The SAME rotating plinth smoothly centers & scales up cleanly (zero size jump / zero duplicate plinth).
- * p 0.25–1.00: Seamless crossfade at matching closeup rim (3.5s) straight inside the carved N-E-S-W compass hall (0:06-0:10).
+ * Hieroglyphs (1st View) -> Scroll / Click -> Real Google Flow Lightning Explosion -> Plus Jakarta Sans
+ * 1. Initial Load: Rotating carved sandstone plinth + Madhavan's name & description in NewGardiner Hieroglyphs.
+ * 2. On First Scroll or Click: Crossfades smoothly into cleaned lightning_plinth_strike.mp4 (trimmed right to 0.72s
+ *    before impact so strike hits at ~280ms), trembles briefly at frame 1.00s, and transforms the Hieroglyphs
+ *    into Plus Jakarta Sans (Trustt scale) while revealing the 4-item Hieroglyph Header.
+ * 3. Continued Scroll: Glides inside the sunlit limestone compass sanctuary (Stage 2).
  */
 export function MonumentWorldHero({
   audioEnabled,
-  onToggleAudio,
-  onJumpToChronicle,
-  onJumpToWork,
-  onJumpToLab,
+  onStrikeReveal,
 }: MonumentWorldHeroProps) {
   const trackRef = useRef<HTMLElement | null>(null);
   const stage1Ref = useRef<HTMLDivElement | null>(null);
   const heroUiRef = useRef<HTMLDivElement | null>(null);
-  const plinthWrapRef = useRef<HTMLDivElement | null>(null);
+  const rotPlinthRef = useRef<HTMLVideoElement | null>(null);
+  const strikeVideoRef = useRef<HTMLVideoElement | null>(null);
+  const plinthGroupRef = useRef<HTMLDivElement | null>(null);
+
   const stage2Ref = useRef<HTMLDivElement | null>(null);
   const videoWrapRef = useRef<HTMLDivElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const caption0Ref = useRef<HTMLDivElement | null>(null);
   const caption1Ref = useRef<HTMLDivElement | null>(null);
+  const caption2Ref = useRef<HTMLDivElement | null>(null);
 
+  const [strikeStarted, setStrikeStarted] = useState(false);
+  const [revealed, setRevealed] = useState(false);
+  const [tremor, setTremor] = useState(false);
+
+  const strikeStartedRef = useRef(false);
+  const revealedRef = useRef(false);
   const lastPhaseRef = useRef<number>(0);
+
+  const completeImpactReveal = useCallback(() => {
+    if (revealedRef.current) return;
+    revealedRef.current = true;
+    setRevealed(true);
+    setTremor(true);
+    onStrikeReveal();
+    if (audioEnabled) workshopAudio.playDialDetent();
+    setTimeout(() => setTremor(false), 280);
+  }, [audioEnabled, onStrikeReveal]);
+
+  const triggerStrike = useCallback(
+    (fromClick = false) => {
+      if (strikeStartedRef.current) return;
+      strikeStartedRef.current = true;
+      setStrikeStarted(true);
+
+      const strikeVid = strikeVideoRef.current;
+      if (strikeVid) {
+        try {
+          strikeVid.currentTime = 0.72;
+        } catch {
+          // ignore if metadata not yet loaded
+        }
+        // Only unmute if triggered directly by user click & audio toggle is active;
+        // scroll triggers must stay muted to satisfy browser autoplay policies cleanly.
+        strikeVid.muted = !(fromClick && audioEnabled);
+        strikeVid.play().catch(() => {
+          strikeVid.muted = true;
+          strikeVid.play().catch(() => completeImpactReveal());
+        });
+      } else {
+        completeImpactReveal();
+      }
+
+      // Safety fallback in case video takes a moment on slow networks
+      setTimeout(() => {
+        completeImpactReveal();
+      }, 2600);
+    },
+    [audioEnabled, completeImpactReveal]
+  );
+
+  useEffect(() => {
+    const vid = strikeVideoRef.current;
+    if (!vid) return;
+    const onTime = () => {
+      if (strikeStartedRef.current && !revealedRef.current && vid.currentTime >= 2.65) {
+        completeImpactReveal();
+      }
+    };
+    vid.addEventListener("timeupdate", onTime);
+    return () => vid.removeEventListener("timeupdate", onTime);
+  }, [completeImpactReveal]);
 
   useEffect(() => {
     let rafId = 0;
@@ -63,212 +121,203 @@ export function MonumentWorldHero({
       computeTarget();
       current = prefersReduced ? target : current + (target - current) * 0.14;
 
-      const phase = current < 0.25 ? 0 : current < 0.65 ? 1 : 2;
+      if (current > 0.012 && !strikeStartedRef.current) {
+        triggerStrike(false);
+      }
+
+      const phase = current < 0.3 ? 0 : current < 0.65 ? 1 : 2;
       if (phase !== lastPhaseRef.current) {
         lastPhaseRef.current = phase;
         if (audioEnabled) workshopAudio.playDialDetent();
       }
 
-      // 1. Clear hero title + side cards + scroll cue cleanly BEFORE plinth zooms (prevents text/card overlap!)
-      const uiOut = easeInOut(range(current, 0.0, 0.09));
+      // Gently lift & fade revealed hero typography just before Stage 2 enters
+      const uiOut = easeInOut(range(current, 0.22, 0.34));
       const uiOp = (1 - uiOut).toFixed(3);
       if (heroUiRef.current) {
         heroUiRef.current.style.opacity = uiOp;
         heroUiRef.current.style.transform = `translate3d(0, ${(-uiOut * 28).toFixed(1)}px, 0)`;
       }
 
-      // 2. Smoothly center & zoom the SAME rotating Stage 1 plinth cleanly without any snap jump
-      if (stage1Ref.current && plinthWrapRef.current) {
-        const zoomT = easeInOut(range(current, 0.03, 0.34));
-        const s1FadeOut = range(current, 0.26, 0.38);
-        // Move plinth center up slightly toward vertical viewport center as text exits, and scale 1.0 -> 2.35
-        const shiftY = -zoomT * 90;
-        const scale = 1.0 + zoomT * 1.35;
-        plinthWrapRef.current.style.transform = `translate3d(0, ${shiftY.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
-        stage1Ref.current.style.opacity = (1 - s1FadeOut).toFixed(3);
-        stage1Ref.current.style.pointerEvents = s1FadeOut > 0.85 ? "none" : "auto";
+      // Gently push camera forward into the broken stone right before Stage 2
+      const zoomP = easeInOut(range(current, 0.2, 0.42));
+      if (plinthGroupRef.current) {
+        const scale = 1 + zoomP * 0.26;
+        plinthGroupRef.current.style.transform = `scale(${scale.toFixed(3)})`;
       }
 
-      // 3. Reveal Stage 2 starting from 3.4s (closeup gold-cracked stone rim entrance -> 0:06 compass hall -> 0:08 murals!)
-      // Starting at ~3.4s skips the distant duplicate wide plinth (0:00-0:03) so there is zero double-plinth snap!
-      if (stage2Ref.current && videoWrapRef.current) {
-        const s2In = easeInOut(range(current, 0.24, 0.38));
-        stage2Ref.current.style.opacity = s2In.toFixed(3);
-        stage2Ref.current.style.pointerEvents = s2In < 0.12 ? "none" : "auto";
+      // Crossfade into Stage 2 sunlit limestone sanctuary
+      const stage2Reveal = easeInOut(range(current, 0.32, 0.44));
+      if (stage1Ref.current) {
+        stage1Ref.current.style.opacity = (1 - stage2Reveal).toFixed(3);
+        stage1Ref.current.style.pointerEvents = stage2Reveal > 0.8 ? "none" : "auto";
+      }
+      if (stage2Ref.current) {
+        stage2Ref.current.style.opacity = stage2Reveal.toFixed(3);
+      }
+      if (videoWrapRef.current) {
+        const hallScale = 1.06 - easeInOut(range(current, 0.32, 0.94)) * 0.06;
+        videoWrapRef.current.style.transform = `scale(${hallScale.toFixed(3)})`;
+      }
 
-        const settleScale = 1.08 - range(current, 0.24, 0.55) * 0.08;
-        videoWrapRef.current.style.transform = `scale(${settleScale.toFixed(3)})`;
-
-        const vid = videoRef.current;
-        if (vid && vid.readyState >= 2 && Number.isFinite(vid.duration) && vid.duration > 4) {
-          const entryOffsetSec = Math.min(3.4, vid.duration * 0.34);
-          const remainingSec = Math.max(vid.duration - 0.08 - entryOffsetSec, 1);
-          const vProg = range(current, 0.24, 0.96);
-          const targetTime = entryOffsetSec + vProg * remainingSec;
-          if (Math.abs(targetTime - lastSeekTime) > 0.015) {
-            lastSeekTime = targetTime;
-            vid.currentTime = targetTime;
-          }
+      // Scrub limestone_sanctuary_scroll.mp4 cleanly from 3.4s -> duration
+      const vid = videoRef.current;
+      if (vid && vid.readyState >= 2 && vid.duration && !Number.isNaN(vid.duration)) {
+        const vidP = range(current, 0.32, 0.96);
+        const startOffset = Math.min(3.4, vid.duration * 0.34);
+        const targetTime = startOffset + vidP * (vid.duration - startOffset);
+        if (Math.abs(targetTime - lastSeekTime) > 0.02) {
+          vid.currentTime = targetTime;
+          lastSeekTime = targetTime;
         }
       }
 
-      // 4. Narrative caption panels synced inside the sunlit compass chamber (0:06-0:10)
-      if (caption0Ref.current && caption1Ref.current) {
-        const c0 = range(current, 0.52, 0.62) * (1 - range(current, 0.72, 0.78));
-        const c1 = range(current, 0.76, 0.84);
-
+      if (caption0Ref.current) {
+        const c0 = range(current, 0.44, 0.5) * (1 - range(current, 0.6, 0.65));
         caption0Ref.current.style.opacity = c0.toFixed(3);
-        caption0Ref.current.style.transform = `translate3d(0, ${((1 - c0) * 14).toFixed(1)}px, 0)`;
-
+      }
+      if (caption1Ref.current) {
+        const c1 = range(current, 0.64, 0.7) * (1 - range(current, 0.8, 0.85));
         caption1Ref.current.style.opacity = c1.toFixed(3);
-        caption1Ref.current.style.transform = `translate3d(0, ${((1 - c1) * 14).toFixed(1)}px, 0)`;
+      }
+      if (caption2Ref.current) {
+        const c2 = range(current, 0.84, 0.9) * (1 - range(current, 0.96, 1.0));
+        caption2Ref.current.style.opacity = c2.toFixed(3);
       }
 
-      rafId = window.requestAnimationFrame(tick);
+      rafId = requestAnimationFrame(tick);
     };
 
-    computeTarget();
-    rafId = window.requestAnimationFrame(tick);
-    return () => window.cancelAnimationFrame(rafId);
-  }, [audioEnabled]);
-
-  const scrollToProgress = (pct: number) => {
-    if (!trackRef.current) return;
-    const absTop = trackRef.current.getBoundingClientRect().top + window.scrollY;
-    const total = Math.max(trackRef.current.offsetHeight - window.innerHeight, 1);
-    window.scrollTo({ top: absTop + total * pct, behavior: "smooth" });
-    if (audioEnabled) workshopAudio.playDialDetent();
-  };
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, [audioEnabled, triggerStrike]);
 
   return (
     <section
-      ref={trackRef}
       id="monument"
-      className="relative h-[300vh] sm:h-[340vh] w-full bg-[#eee8d8]"
+      ref={trackRef}
+      className="relative h-[440vh] bg-[#e9e6d3] text-[#1a1815] select-none"
     >
-      {/* Sticky Warm Limestone Viewport */}
-      <div className="sticky top-0 h-[100svh] w-full overflow-hidden bg-[#eee8d8]">
-        {/* Top Floating Kural-Style Daylight Pill Header */}
-        <header className="absolute top-4 sm:top-6 inset-x-0 z-50 px-4 sm:px-8 pointer-events-none">
-          <div className="max-w-[980px] mx-auto pointer-events-auto rounded-full border border-[#c9b99c]/70 bg-[#fffcf6]/86 backdrop-blur-xl shadow-[0_12px_34px_rgba(52,38,18,0.08),inset_0_1px_0_rgba(255,255,255,0.94)] px-4 sm:px-6 py-2.5 flex items-center justify-between gap-4">
-            <button
-              type="button"
-              onClick={() => scrollToProgress(0)}
-              className="flex items-center gap-2.5 text-left cursor-pointer group"
-            >
-              <span className="w-7 h-7 rounded-full border border-[#9c6d1e]/60 bg-[#f6efe2] text-[#8a5d14] group-hover:bg-[#1a1815] group-hover:text-[#f6efe2] flex items-center justify-center font-monument text-xs font-bold transition-colors">
-                M
-              </span>
-              <span className="font-monument text-sm sm:text-base tracking-[0.06em] font-semibold text-[#1a1815]">
-                Madhavan
-              </span>
-            </button>
-
-            <nav className="hidden md:flex items-center gap-7 font-sans text-[13px] font-medium text-[#574f44]">
-              <button
-                type="button"
-                onClick={() => scrollToProgress(0.64)}
-                className="hover:text-[#8a5d14] transition-colors cursor-pointer"
-              >
-                Inside Stone
-              </button>
-              <button
-                type="button"
-                onClick={onJumpToChronicle}
-                className="hover:text-[#8a5d14] transition-colors cursor-pointer"
-              >
-                Chronicle
-              </button>
-              <button
-                type="button"
-                onClick={onJumpToWork}
-                className="hover:text-[#8a5d14] transition-colors cursor-pointer"
-              >
-                Work [05]
-              </button>
-              <button
-                type="button"
-                onClick={onJumpToLab}
-                className="hover:text-[#8a5d14] transition-colors cursor-pointer"
-              >
-                Live Lab
-              </button>
-            </nav>
-
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={onToggleAudio}
-                aria-label="Toggle tactile mechanical audio"
-                className={`md:hidden w-8 h-8 rounded-full border flex items-center justify-center transition-colors cursor-pointer ${
-                  audioEnabled
-                    ? "border-[#9c6d1e] bg-[#9c6d1e]/15 text-[#9c6d1e]"
-                    : "border-[#1a1815]/15 text-[#574f44]"
-                }`}
-              >
-                {audioEnabled ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
-              </button>
-              <button
-                type="button"
-                onClick={onJumpToWork}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#1a1815] hover:bg-[#8a5d14] text-[#f7f2e8] px-4 py-1.5 text-xs sm:text-[13px] font-semibold transition-all duration-150 active:scale-[0.97] cursor-pointer"
-              >
-                Explore Work <ArrowUpRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          </div>
-        </header>
-
+      <div className="sticky top-0 h-screen w-full overflow-hidden">
         {/* =============================================================== */}
-        {/* STAGE 1 · SUNLIT CREAM HERO + CHISELED WORDMARK + ROTATING STONE */}
+        {/* STAGE 1 · ROTATING PLINTH + HIEROGLYPHS -> LIGHTNING EXPLODE    */}
         {/* =============================================================== */}
         <div
           ref={stage1Ref}
-          className="absolute inset-0 z-30 flex flex-col items-center justify-between pt-20 sm:pt-24 pb-24 sm:pb-20 px-5 sm:px-10 will-change-transform"
+          onClick={() => triggerStrike(true)}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") triggerStrike(true);
+          }}
+          aria-label="Scroll or click to strike the sandstone plinth with lightning"
+          className={`absolute inset-0 z-30 flex items-center justify-center overflow-hidden cursor-pointer ${
+            tremor ? "impact-tremor" : ""
+          }`}
           style={{
             background:
-              "linear-gradient(180deg, #f5f0e4 0%, #efe9da 42%, #eee8d8 100%)",
+              "linear-gradient(180deg, #ede9d7 0%, #eae6d4 55%, #e9e6d3 100%)",
           }}
         >
-          <div ref={heroUiRef} className="relative z-20 text-center w-full max-w-[660px] mx-auto space-y-1.5 will-change-transform">
-            <p className="font-mono-tech text-[10px] uppercase tracking-[0.26em] text-[#8a5d14] font-medium">
-              Chennai · Architecting Systems Under Pressure &amp; Time
-            </p>
+          {/* Shared 16:9 Stage holding aligned Rotating Plinth + Lightning Strike Clip */}
+          <div
+            ref={plinthGroupRef}
+            className="relative w-full max-w-[1200px] aspect-[16/9] will-change-transform flex items-center justify-center"
+            style={{
+              WebkitMaskImage:
+                "linear-gradient(90deg, transparent 0%, black 8%, black 92%, transparent 100%), linear-gradient(180deg, transparent 0%, black 14%, black 88%, transparent 100%)",
+              maskImage:
+                "linear-gradient(90deg, transparent 0%, black 8%, black 92%, transparent 100%), linear-gradient(180deg, transparent 0%, black 14%, black 88%, transparent 100%)",
+              WebkitMaskComposite: "source-in",
+              maskComposite: "intersect",
+            }}
+          >
+            {/* Idle Layer: Rotating Sandstone Plinth aligned cleanly over frame 0:00 of strike clip */}
+            <video
+              ref={rotPlinthRef}
+              autoPlay
+              loop
+              muted
+              playsInline
+              preload="auto"
+              poster="/assets/monument/hero_plinth_rot_poster.webp"
+              aria-label="Rotating ancient carved cream sandstone pedestal fractured with golden kintsugi seams"
+              className={`absolute bottom-[3.5%] left-1/2 -translate-x-[53%] w-[58%] aspect-[16/9] object-contain pointer-events-none transition-opacity duration-200 ${
+                strikeStarted ? "opacity-0" : "opacity-100"
+              }`}
+              style={{
+                WebkitMaskImage: "url(/assets/monument/hero_plinth_mask.png)",
+                maskImage: "url(/assets/monument/hero_plinth_mask.png)",
+                WebkitMaskSize: "100% 100%",
+                maskSize: "100% 100%",
+                WebkitMaskRepeat: "no-repeat",
+                maskRepeat: "no-repeat",
+              }}
+            >
+              <source src="/assets/monument/hero_plinth_rot_loop.mp4" type="video/mp4" />
+            </video>
 
-            <ChiseledWordmark tone="dark-ink" className="max-w-[560px] mx-auto" />
-
-            <p className="font-sans text-xs sm:text-[15.5px] text-[#564e44] max-w-[54ch] mx-auto leading-relaxed">
-              Product designer &amp; hands-on builder — shaped by car self-repair, enduring survival cinema, and Indian architectural history.
-            </p>
+            {/* Strike Layer: Cleaned Google Flow Lightning Strike & Natural Stone Shatter */}
+            <video
+              ref={strikeVideoRef}
+              muted
+              playsInline
+              preload="auto"
+              poster="/assets/monument/lightning_plinth_poster.webp"
+              aria-label="Natural lightning striking and shattering the carved sandstone plinth"
+              className={`w-full h-full object-contain pointer-events-none transition-opacity duration-200 ${
+                strikeStarted ? "opacity-100" : "opacity-0"
+              }`}
+            >
+              <source src="/assets/monument/lightning_plinth_strike.mp4" type="video/mp4" />
+            </video>
           </div>
 
-          <div className="relative z-10 w-full max-w-[1220px] flex-1 flex items-center justify-center my-1">
-            {/* Clean Centered Continuously Rotating 3D Stone Plinth */}
-            <div
-              ref={plinthWrapRef}
-              className="relative w-full max-w-[650px] sm:max-w-[720px] aspect-[16/9] will-change-transform flex items-center justify-center"
-            >
-              <video
-                autoPlay
-                loop
-                muted
-                playsInline
-                preload="auto"
-                poster="/assets/monument/hero_plinth_rot_poster.webp"
-                aria-label="Rotating ancient carved cream sandstone pedestal fractured with golden kintsugi seams"
-                className="w-full h-full object-contain select-none pointer-events-none"
-                style={{
-                  WebkitMaskImage: "url(/assets/monument/hero_plinth_mask.png)",
-                  maskImage: "url(/assets/monument/hero_plinth_mask.png)",
-                  WebkitMaskSize: "100% 100%",
-                  maskSize: "100% 100%",
-                  WebkitMaskRepeat: "no-repeat",
-                  maskRepeat: "no-repeat",
-                }}
-              >
-                <source src="/assets/monument/hero_plinth_rot_loop.mp4" type="video/mp4" />
-              </video>
-            </div>
+          {/* Text Block: Hieroglyphs in Upper Sky on Load -> Giant Center MADHAVAN Inside Crater on Impact */}
+          <div
+            ref={heroUiRef}
+            className={`pointer-events-none absolute inset-x-4 z-40 text-center flex flex-col items-center will-change-transform transition-all duration-500 ${
+              !revealed
+                ? "top-[11%] sm:top-[13%]"
+                : "inset-y-0 justify-center pt-8 sm:pt-12"
+            }`}
+          >
+            {!revealed ? (
+              <div className="space-y-3 transition-opacity duration-200">
+                <p
+                  className="font-hieroglyph text-lg sm:text-xl tracking-[0.3em] text-[#8a5d14]"
+                  aria-hidden="true"
+                >
+                  {"\u{131F3} \u{1309D} \u{132BD}"}
+                </p>
+                <h1 className="font-hieroglyph text-4xl sm:text-6xl tracking-[0.22em] text-[#1a1815] leading-tight">
+                  {"\u{13153}\u{1313F}\u{130A7}\u{13254}\u{1313F}\u{13191}\u{13216}"}
+                </h1>
+                <p className="font-hieroglyph text-xl sm:text-2xl tracking-[0.24em] text-[#564e44] leading-relaxed">
+                  {"\u{13250} \u{133DE} \u{13303} \u{13080} \u{1334B} \u{133DB} \u{132F9}"}
+                </p>
+              </div>
+            ) : (
+              <div className="font-jakarta flex flex-col items-center animate-in fade-in zoom-in-95 duration-500">
+                <span className="trustt-badge border border-[#d8cab2] bg-[#fffcf6]/95 text-[#1a1815] shadow-sm">
+                  Designer &amp; Builder
+                </span>
+                <h1
+                  className="font-marcellus uppercase tracking-[0.04em] leading-[0.88] text-[clamp(3.4rem,11.5vw,10.5rem)] mt-4 select-none"
+                  style={{
+                    backgroundImage:
+                      "linear-gradient(180deg, #161411 0%, #242019 66%, rgba(45, 38, 28, 0.28) 100%)",
+                    WebkitBackgroundClip: "text",
+                    WebkitTextFillColor: "transparent",
+                  }}
+                >
+                  MADHAVAN
+                </h1>
+                <p className="trustt-body mt-4 max-w-[580px] text-[#3f4441]">
+                  Shaping raw complexity into clear, human-centered software.
+                </p>
+              </div>
+            )}
           </div>
         </div>
 
@@ -296,52 +345,69 @@ export function MonumentWorldHero({
             </video>
           </div>
 
-          {/* Gentle Daylight Frosted Story Panels Over the Compass & Fresco Sanctuary (0:06-0:10) */}
+          {/* James-Chugh-Inspired Archival Story Cards Over Limestone Interior */}
           <div
             ref={caption0Ref}
             style={{ opacity: 0 }}
-            className="pointer-events-none absolute bottom-20 left-5 sm:left-10 max-w-md rounded-2xl border border-[#c9b99c]/85 bg-[#fffcf6]/90 backdrop-blur-md px-5 py-4 shadow-[0_14px_38px_rgba(45,32,12,0.12)]"
+            className="pointer-events-none absolute bottom-10 left-5 sm:left-10 max-w-[440px] rounded-2xl border border-[#cbb99b] bg-[#fffcf6]/95 backdrop-blur-md p-6 shadow-[0_20px_50px_rgba(32,24,10,0.16)] space-y-3"
           >
-            <p className="font-mono-tech text-[9.5px] uppercase tracking-[0.2em] text-[#8a5d14] flex items-center gap-2">
-              <span className="font-hieroglyph text-sm text-[#1a1815]" aria-hidden="true">
+            <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[#e8decb]">
+              <span className="font-mono-tech text-[10px] uppercase tracking-[0.2em] text-[#8a5d14]">
+                01 / About Myself · The Garage Bench
+              </span>
+              <span className="font-hieroglyph text-lg text-[#1a1815]" aria-hidden="true">
                 {"\u{1309D}\u{1334B}"}
               </span>
-              <span>Inside the Stone · 01 Compass &amp; Measure</span>
-            </p>
-            <h3 className="font-monument text-xl sm:text-2xl text-[#1a1815] mt-1 leading-tight">
-              Diagnose the block before painting the shell.
+            </div>
+            <h3 className="font-marcellus text-2xl sm:text-[28px] text-[#1a1815] leading-[1.15]">
+              Before pixels, I rebuilt my own car by hand.
             </h3>
-            <p className="font-sans text-xs sm:text-sm text-[#4e463c] mt-1.5 leading-relaxed">
-              Repairing my own car by hand taught me why sleek surfaces fail whenever unseen seams crack under stress.
+            <p className="font-sans text-sm text-[#4d5350] leading-[1.6]">
+              Working inside mechanical seams taught me a rule I never broke: sleek paint hides nothing when pressure hits a weak joint.
             </p>
           </div>
 
           <div
             ref={caption1Ref}
             style={{ opacity: 0 }}
-            className="pointer-events-none absolute bottom-20 left-5 sm:left-10 max-w-md rounded-2xl border border-[#c9b99c]/85 bg-[#fffcf6]/90 backdrop-blur-md px-5 py-4 shadow-[0_14px_38px_rgba(45,32,12,0.12)]"
+            className="pointer-events-none absolute bottom-10 right-5 sm:right-10 max-w-[440px] rounded-2xl border border-[#cbb99b] bg-[#fffcf6]/95 backdrop-blur-md p-6 shadow-[0_20px_50px_rgba(32,24,10,0.16)] space-y-3"
           >
-            <p className="font-mono-tech text-[9.5px] uppercase tracking-[0.2em] text-[#8a5d14] flex items-center gap-2">
-              <span className="font-hieroglyph text-sm text-[#1a1815]" aria-hidden="true">
+            <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[#e8decb]">
+              <span className="font-mono-tech text-[10px] uppercase tracking-[0.2em] text-[#8a5d14]">
+                02 / About Myself · Endurance &amp; Stone
+              </span>
+              <span className="font-hieroglyph text-lg text-[#1a1815]" aria-hidden="true">
                 {"\u{13250}\u{133DE}"}
               </span>
-              <span>Inside the Stone · 02 Stone to Ink</span>
-            </p>
-            <h3 className="font-monument text-xl sm:text-2xl text-[#1a1815] mt-1 leading-tight">
-              Pressure &amp; time expose what truly holds.
+            </div>
+            <h3 className="font-marcellus text-2xl sm:text-[28px] text-[#1a1815] leading-[1.15]">
+              Shaped by survival cinema and carved history.
             </h3>
-            <p className="font-sans text-xs sm:text-sm text-[#4e463c] mt-1.5 leading-relaxed">
-              Ahead: five systems across hospitals, farmer mandis, classrooms, kirana counters &amp; Indian voice tech.
+            <p className="font-sans text-sm text-[#4d5350] leading-[1.6]">
+              Just like ancient stone temples still stand after centuries, I design and code software meant to hold together under real-world chaos.
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={onJumpToChronicle}
-            className="pointer-events-auto absolute bottom-20 right-5 sm:right-10 z-30 rounded-full border border-[#8a5d14]/45 bg-[#fffcf6]/90 backdrop-blur-md px-4 py-1.5 font-mono-tech text-[10px] uppercase tracking-[0.14em] text-[#1a1815] hover:border-[#8a5d14] hover:text-[#8a5d14] shadow-sm transition-colors cursor-pointer"
+          <div
+            ref={caption2Ref}
+            style={{ opacity: 0 }}
+            className="pointer-events-none absolute bottom-10 left-5 sm:left-10 max-w-[440px] rounded-2xl border border-[#cbb99b] bg-[#fffcf6]/95 backdrop-blur-md p-6 shadow-[0_20px_50px_rgba(32,24,10,0.16)] space-y-3"
           >
-            Rosetta Chronicle ↓
-          </button>
+            <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[#e8decb]">
+              <span className="font-mono-tech text-[10px] uppercase tracking-[0.2em] text-[#8a5d14]">
+                03 / About Myself · Into the Six Doors
+              </span>
+              <span className="font-hieroglyph text-lg text-[#1a1815]" aria-hidden="true">
+                {"\u{131F3}\u{132F9}"}
+              </span>
+            </div>
+            <h3 className="font-marcellus text-2xl sm:text-[28px] text-[#1a1815] leading-[1.15]">
+              From Chennai to clinics, mandis, and classrooms.
+            </h3>
+            <p className="font-sans text-sm text-[#4d5350] leading-[1.6]">
+              Ahead are six carved doorways—each holding a live system I designed or engineered from scratch.
+            </p>
+          </div>
         </div>
       </div>
     </section>
