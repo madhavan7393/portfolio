@@ -90,26 +90,17 @@ export function CaseStudyShell({
       }}
     >
       {/* Persistent Left Sticky Monolith Rail */}
-      {sidebarOpen ? (
-        <aside className="hidden lg:flex flex-col justify-between w-[248px] shrink-0 sticky top-0 h-screen border-r border-[var(--border)] bg-[var(--bg)] px-6 py-7 overflow-y-auto">
-          <div>
-            <div className="flex items-center justify-between gap-2 mb-8">
-              <Link
-                href="/"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-[var(--border-strong)] font-mono-tech text-[10px] tracking-[0.16em] uppercase hover:border-[var(--accent)] hover:text-[var(--accent)] transition"
-              >
-                <ArrowLeft className="w-3 h-3" />
-                EXHIBITION
-              </Link>
-              <button
-                type="button"
-                onClick={() => setSidebarOpen(false)}
-                title="Collapse index"
-                className="w-7 h-7 border border-[var(--border)] flex items-center justify-center text-[var(--fg-muted)] hover:text-[var(--fg)] hover:border-[var(--border-strong)] transition cursor-pointer"
-              >
-                <ChevronLeft className="w-3.5 h-3.5" />
-              </button>
-            </div>
+      <aside className="hidden lg:flex flex-col justify-between w-[248px] shrink-0 sticky top-0 h-screen border-r border-[var(--border)] bg-[var(--bg)] px-6 py-7 overflow-y-auto">
+        <div>
+          <div className="flex items-center justify-between gap-2 mb-8">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-[var(--border-strong)] font-mono-tech text-[10px] tracking-[0.16em] uppercase hover:border-[var(--accent)] hover:text-[var(--accent)] transition"
+            >
+              <ArrowLeft className="w-3 h-3" />
+              Back
+            </Link>
+          </div>
 
             <div className="mb-7 pb-5 border-b border-[var(--border)]">
               <p className="font-serif-display text-2xl text-[var(--fg)]">
@@ -193,16 +184,6 @@ export function CaseStudyShell({
             </a>
           </div>
         </aside>
-      ) : (
-        <button
-          type="button"
-          onClick={() => setSidebarOpen(true)}
-          className="hidden lg:inline-flex fixed top-5 left-5 z-30 items-center gap-2 px-3 py-2 border border-[var(--border-strong)] bg-[var(--glass)] backdrop-blur-md font-mono-tech text-[10px] tracking-[0.14em] uppercase hover:border-[var(--accent)] transition cursor-pointer"
-        >
-          <List className="w-3.5 h-3.5" />
-          INDEX
-        </button>
-      )}
 
       {/* Mobile Sticky Top Header */}
       <div className="lg:hidden sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--glass)] backdrop-blur-md px-4 py-3 flex items-center justify-between gap-2">
@@ -210,45 +191,14 @@ export function CaseStudyShell({
           href="/"
           className="inline-flex items-center gap-1.5 font-mono-tech text-[10px] uppercase tracking-[0.14em] px-2.5 py-1 border border-[var(--border-strong)]"
         >
-          <ArrowLeft className="w-3 h-3" /> HOME
+          <ArrowLeft className="w-3 h-3" /> Back
         </Link>
         <span className="font-serif-display text-lg truncate">{projectTitle}</span>
-        <button
-          type="button"
-          onClick={toggleTheme}
-          className="px-2 py-1 border border-[var(--border-strong)] font-mono-tech text-[10px] uppercase"
-          aria-label="Toggle theme"
-        >
-          <Contrast className="w-3.5 h-3.5 text-[var(--accent)]" />
-        </button>
+        <span className="w-12" />
       </div>
 
       {/* Main Content */}
       <main className="flex-1 min-w-0 relative">
-        {/* Top-right floating museum tools */}
-        <div className="hidden lg:flex fixed top-5 right-6 z-30 items-center gap-2">
-          {tldrSummary && (
-            <button
-              type="button"
-              onClick={() => setShowTldr((v) => !v)}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 border font-mono-tech text-[10px] tracking-[0.14em] uppercase backdrop-blur-md transition cursor-pointer ${showTldr
-                ? "border-[var(--accent)] bg-[var(--accent)] text-white"
-                : "border-[var(--border-strong)] bg-[var(--glass)] hover:border-[var(--accent)]"
-                }`}
-            >
-              <Zap className="w-3 h-3" />
-              {showTldr ? "CLOSE 30s BRIEF" : "30s BRIEF"}
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={toggleTheme}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 border border-[var(--border-strong)] bg-[var(--glass)] backdrop-blur-md font-mono-tech text-[10px] tracking-[0.14em] uppercase hover:border-[var(--accent)] transition cursor-pointer"
-          >
-            <Contrast className="w-3 h-3 text-[var(--accent)]" />
-            {theme === "dark" ? "BASALT" : "COTTON"}
-          </button>
-        </div>
 
         {/* 30s Brief Overlay */}
         {showTldr && tldrSummary && (

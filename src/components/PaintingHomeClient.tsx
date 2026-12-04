@@ -1354,6 +1354,88 @@ export function PaintingHomeClient() {
           </div>
         </div>
       </footer>
+
+      <style jsx global>{`
+        @keyframes assetScarabHover {
+          0%, 100% { transform: translateY(0px) scaleX(1); }
+          50% { transform: translateY(-7px) scaleX(1.04); }
+        }
+        @keyframes assetLotusBloom {
+          0%, 100% { transform: rotate(-3deg) scale(1); }
+          50% { transform: rotate(3deg) scale(1.06); }
+        }
+        @keyframes assetScribePeek {
+          0%, 100% { transform: translateY(0px) rotate(-1.5deg); }
+          50% { transform: translateY(-5px) rotate(1.5deg); }
+        }
+        @keyframes assetNileDrift {
+          0% { transform: translate(0px, 0px); }
+          25% { transform: translate(5px, -3px); }
+          50% { transform: translate(0px, -5px); }
+          75% { transform: translate(-5px, -2px); }
+          100% { transform: translate(0px, 0px); }
+        }
+        @keyframes assetPapyrusBend {
+          0%, 100% { transform: rotate(-4deg) skewX(-2deg); }
+          50% { transform: rotate(4deg) skewX(2deg); }
+        }
+        @keyframes assetAmphoraBob {
+          0%, 100% { transform: translateY(0px) rotate(-2deg); }
+          50% { transform: translateY(-6px) rotate(2deg); }
+        }
+        @keyframes assetEyeShimmer {
+          0%, 100% { transform: scale(1); filter: drop-shadow(0 2px 4px rgba(154,63,27,0.12)); }
+          50% { transform: scale(1.07); filter: drop-shadow(0 6px 14px rgba(212,163,64,0.42)); }
+        }
+        @keyframes assetRosetteSpin {
+          from { transform: rotate(0deg); }
+          to { transform: rotate(360deg); }
+        }
+        @keyframes assetAnkhPulse {
+          0%, 100% { transform: translateY(0px) scale(1); filter: drop-shadow(0 2px 4px rgba(154,63,27,0.1)); }
+          50% { transform: translateY(-5px) scale(1.05); filter: drop-shadow(0 5px 10px rgba(154,63,27,0.28)); }
+        }
+
+        img[src*="/assets/painting/glyph-scarab"] {
+          animation: assetScarabHover 4.2s ease-in-out infinite;
+          will-change: transform;
+        }
+        img[src*="/assets/painting/ornament-lotus-bouquet"] {
+          animation: assetLotusBloom 4.8s ease-in-out infinite;
+          transform-origin: center bottom;
+          will-change: transform;
+        }
+        img[src*="/assets/painting/peeking-scribe"] {
+          animation: assetScribePeek 3.8s ease-in-out infinite;
+          transform-origin: center bottom;
+          will-change: transform;
+        }
+        img[src*="/assets/painting/glyph-nile-wave"] {
+          animation: assetNileDrift 6.5s ease-in-out infinite;
+          will-change: transform;
+        }
+        img[src*="/assets/painting/ornament-papyrus"] {
+          animation: assetPapyrusBend 5.2s ease-in-out infinite;
+          transform-origin: center bottom;
+          will-change: transform;
+        }
+        img[src*="/assets/painting/ornament-amphora"] {
+          animation: assetAmphoraBob 4.5s ease-in-out infinite;
+          will-change: transform;
+        }
+        img[src*="/assets/painting/ornament-eye-horus"] {
+          animation: assetEyeShimmer 4s ease-in-out infinite;
+          will-change: transform, filter;
+        }
+        img[src*="/assets/painting/glyph-rosette"] {
+          animation: assetRosetteSpin 18s linear infinite;
+          will-change: transform;
+        }
+        img[src*="/assets/painting/ornament-ankh"] {
+          animation: assetAnkhPulse 3.6s ease-in-out infinite;
+          will-change: transform, filter;
+        }
+      `}</style>
     </div>
   );
 }
