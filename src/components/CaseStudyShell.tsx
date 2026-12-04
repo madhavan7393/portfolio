@@ -83,8 +83,11 @@ export function CaseStudyShell({
 
   return (
     <div
-      className="min-h-screen flex flex-col lg:flex-row"
-      style={{ ["--case-brand" as string]: brandAccent }}
+      className="min-h-screen flex flex-col lg:flex-row font-sans"
+      style={{
+        ["--case-brand" as string]: brandAccent,
+        ["--font-monument" as string]: "var(--font-sans)",
+      }}
     >
       {/* Persistent Left Sticky Monolith Rail */}
       {sidebarOpen ? (

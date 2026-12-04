@@ -35,7 +35,7 @@ const MADHAVAN_PROJECTS: WorkProject[] = [
     ticker:
       "Digital Transformation · 2025 · Government · Land Acquisition · Stakeholder Mapping · Field Research · User Interviews · B2B · Service Design · Ownership · ",
     href: "/work/tnau-agricart",
-    image: "/assets/tnau/madhvan-site/branch-order-view.png",
+    image: "/assets/work/tnau.png",
     imageAlt: "TNAU AgriCart multi-vendor branch order management interface",
   },
   {
@@ -50,7 +50,7 @@ const MADHAVAN_PROJECTS: WorkProject[] = [
     ticker:
       "Ed-Tech Redesign · 2022 · Student Journey · LMS · Usability Testing · Heuristic Evaluation · Data-Driven · Course Experience · Retention · ",
     href: "/work/skill-lync",
-    image: "/assets/skilllync/dashboard-audit.png",
+    image: "/assets/work/skilllync.png",
     imageAlt: "Skill-Lync LMS student dashboard usability audit and redesign",
   },
   {
@@ -65,7 +65,7 @@ const MADHAVAN_PROJECTS: WorkProject[] = [
     ticker:
       "Legacy Modernization · 2020 · SaaS · Dashboard · Web App · Information Architecture · Design System · Workflow Optimization · B2B · ",
     href: "/work/queuebuster",
-    image: "/assets/painting/work-v2web.webp",
+    image: "/assets/work/v2.png",
     imageAlt: "QueueBuster web application reactive dashboard mockup on laptop",
   },
   {
@@ -80,7 +80,7 @@ const MADHAVAN_PROJECTS: WorkProject[] = [
     ticker:
       "POS Application · 2019 · Retail · Mobile · Tablet · Billing · Inventory · Android · Offline-First · Ownership · ",
     href: "/work/queuebuster",
-    image: "/assets/painting/work-qbapp.webp",
+    image: "/assets/work/qbapp.png",
     imageAlt: "QueueBuster Android POS tablet application billing interface",
   },
   {
@@ -95,9 +95,8 @@ const MADHAVAN_PROJECTS: WorkProject[] = [
     ticker:
       "E-Commerce Platform · 2021 · Storefront Builder · Catalog · Payments · Order Management · Responsive · Multi-Vendor · B2B · Ownership · ",
     href: "/work/queuebuster",
-    image: "/assets/painting/work-estore.webp",
+    image: "/assets/work/estore.png",
     imageAlt: "QueueBuster eStore multi-vertical commerce architecture diagram",
-    isContain: true,
   },
 ];
 
@@ -747,10 +746,10 @@ export function PaintingHomeClient() {
               : "opacity-0 pointer-events-none"
           }`}
         >
-          {/* Desktop Symmetrical Sanctuary Mural (Columns framing left & right, sunlit center opening) */}
+          {/* Desktop Symmetrical Sanctuary Mural (>= 900px: Columns framing left & right, sunlit center opening) */}
           <div
             data-hero-beat="art"
-            className="hidden lg:block absolute inset-0 pointer-events-none select-none overflow-hidden"
+            className="hidden min-[900px]:block absolute inset-0 pointer-events-none select-none overflow-hidden"
             aria-hidden="true"
           >
             <div ref={heroArtRef} className="w-full h-full scale-[1.03] origin-center will-change-transform relative">
@@ -779,10 +778,10 @@ export function PaintingHomeClient() {
             />
           </div>
 
-          {/* Tablet Symmetrical Sanctuary Mural (768px - 1023px) */}
+          {/* Tablet Symmetrical Sanctuary Mural (768px - 899px) */}
           <div
             data-hero-beat="art"
-            className="hidden md:block lg:hidden absolute inset-0 pointer-events-none select-none overflow-hidden"
+            className="hidden md:block min-[900px]:hidden absolute inset-0 pointer-events-none select-none overflow-hidden"
             aria-hidden="true"
           >
             <img
@@ -790,7 +789,7 @@ export function PaintingHomeClient() {
               alt=""
               width={1792}
               height={2400}
-              className="w-full h-full object-cover object-center"
+              className="w-full h-full object-cover object-center opacity-25"
             />
             <div
               className="absolute inset-x-0 bottom-0 h-28"
@@ -800,7 +799,7 @@ export function PaintingHomeClient() {
             />
           </div>
 
-          {/* Mobile Symmetrical Sanctuary Mural Background */}
+          {/* Mobile Symmetrical Sanctuary Mural Background (< 768px) */}
           <div
             data-hero-beat="art"
             className="md:hidden absolute inset-0 pointer-events-none select-none overflow-hidden"
@@ -811,7 +810,7 @@ export function PaintingHomeClient() {
               alt=""
               width={1536}
               height={2752}
-              className="w-full h-full object-cover object-center"
+              className="w-full h-full object-cover object-center opacity-25"
             />
             <div
               className="absolute inset-x-0 bottom-0 h-28"
@@ -834,8 +833,8 @@ export function PaintingHomeClient() {
 
               <div data-hero-beat="cta">
                 <p className="text-base sm:text-[1.15rem] leading-[1.65] text-[#453D32] max-w-[54ch] mx-auto">
-                  7 years of shipping products across e-learning, POS, AI, and government—bridging business strategy with
-                  user-centric research to drive impactful solutions.
+                  7 years of shipping products across Therapy Management, E-Learning, POS, AI Products and government—bridging
+                  business strategy with user-centric research to drive impactful solutions.
                 </p>
               </div>
             </div>
@@ -961,13 +960,6 @@ export function PaintingHomeClient() {
                       />
                     </div>
                   </div>
-
-                  {/* Static discipline metadata strip */}
-                  <div className="border-t border-[#E6DEC9] bg-[#F4EFE2]/75 px-6 sm:px-8 py-2.5">
-                    <p className="text-xs font-mono-tech text-[#5C5245] leading-relaxed">
-                      {featured.ticker.replace(/ · $/, "")}
-                    </p>
-                  </div>
                 </Link>
               </div>
             );
@@ -1020,12 +1012,6 @@ export function PaintingHomeClient() {
                     </span>
                   </div>
                 </div>
-
-                <div className="border-t border-[#E6DEC9] bg-[#F4EFE2]/75 px-6 sm:px-8 py-2.5">
-                  <p className="text-xs font-mono-tech text-[#5C5245] leading-relaxed">
-                    {project.ticker.replace(/ · $/, "")}
-                  </p>
-                </div>
               </Link>
             ))}
           </div>
@@ -1075,8 +1061,8 @@ export function PaintingHomeClient() {
                 a messy shared vision into a polished, user-tested reality that actually works for people.
               </p>
               <p>
-                For 7 years, I have developed a diverse portfolio of digital products, from E-learning, point of sale
-                solutions to specialized projects in land acquisition, AI, and government services.
+                For 7 years, I have developed a diverse portfolio of digital products, from Therapy Management, E-learning,
+                point of sale solutions to specialized projects in land acquisition, AI, and government services.
               </p>
             </div>
 
@@ -1349,7 +1335,7 @@ export function PaintingHomeClient() {
               </div>
 
               <p className="pt-3 text-xs sm:text-[13px] text-[#5C5245]">
-                Designed &amp; Built with ❤️ debated with AI in Google Antigravity
+                Designed, Debated &amp; Built with AI in Google Antigravity
               </p>
             </div>
           </div>
