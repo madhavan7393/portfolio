@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { ArrowDown, ArrowUpRight, Compass, Film, Sparkles, Volume2, VolumeX, Wrench } from "lucide-react";
+import { ArrowUpRight, Volume2, VolumeX } from "lucide-react";
 import { ChiseledWordmark } from "./ChiseledWordmark";
 import { workshopAudio } from "@/lib/workshopAudio";
 
@@ -29,9 +29,6 @@ export function MonumentWorldHero({
   const trackRef = useRef<HTMLElement | null>(null);
   const stage1Ref = useRef<HTMLDivElement | null>(null);
   const heroUiRef = useRef<HTMLDivElement | null>(null);
-  const leftBeaconsRef = useRef<HTMLDivElement | null>(null);
-  const rightBeaconsRef = useRef<HTMLDivElement | null>(null);
-  const heroCueRef = useRef<HTMLButtonElement | null>(null);
   const plinthWrapRef = useRef<HTMLDivElement | null>(null);
   const stage2Ref = useRef<HTMLDivElement | null>(null);
   const videoWrapRef = useRef<HTMLDivElement | null>(null);
@@ -39,7 +36,6 @@ export function MonumentWorldHero({
   const caption0Ref = useRef<HTMLDivElement | null>(null);
   const caption1Ref = useRef<HTMLDivElement | null>(null);
 
-  const [hoveredBeacon, setHoveredBeacon] = useState<string | null>(null);
   const lastPhaseRef = useRef<number>(0);
 
   useEffect(() => {
@@ -79,17 +75,6 @@ export function MonumentWorldHero({
       if (heroUiRef.current) {
         heroUiRef.current.style.opacity = uiOp;
         heroUiRef.current.style.transform = `translate3d(0, ${(-uiOut * 28).toFixed(1)}px, 0)`;
-      }
-      if (leftBeaconsRef.current) {
-        leftBeaconsRef.current.style.opacity = uiOp;
-        leftBeaconsRef.current.style.transform = `translate3d(${(-uiOut * 28).toFixed(1)}px, -50%, 0)`;
-      }
-      if (rightBeaconsRef.current) {
-        rightBeaconsRef.current.style.opacity = uiOp;
-        rightBeaconsRef.current.style.transform = `translate3d(${(uiOut * 28).toFixed(1)}px, -50%, 0)`;
-      }
-      if (heroCueRef.current) {
-        heroCueRef.current.style.opacity = uiOp;
       }
 
       // 2. Smoothly center & zoom the SAME rotating Stage 1 plinth cleanly without any snap jump
@@ -258,56 +243,6 @@ export function MonumentWorldHero({
           </div>
 
           <div className="relative z-10 w-full max-w-[1220px] flex-1 flex items-center justify-center my-1">
-            {/* Left Floating Daylight Stone Beacons */}
-            <div ref={leftBeaconsRef} className="hidden lg:flex flex-col gap-9 absolute left-2 xl:left-6 top-1/2 -translate-y-1/2 z-20 will-change-transform">
-              {[
-                {
-                  id: "measure",
-                  icon: Compass,
-                  label: "Ancient Measure",
-                  note: "Architectural dividers & Konark stone proportions before pixels.",
-                  delayClass: "orb-float-a",
-                },
-                {
-                  id: "mechanic",
-                  icon: Wrench,
-                  label: "Open The Block",
-                  note: "Diagnose failure inside the seam—engines, RLS SQL & workflows.",
-                  delayClass: "orb-float-b",
-                },
-              ].map((b) => {
-                const Icon = b.icon;
-                const active = hoveredBeacon === b.id;
-                return (
-                  <button
-                    key={b.id}
-                    type="button"
-                    onMouseEnter={() => {
-                      setHoveredBeacon(b.id);
-                      if (audioEnabled) workshopAudio.playDialDetent();
-                    }}
-                    onMouseLeave={() => setHoveredBeacon(null)}
-                    onClick={() => scrollToProgress(0.64)}
-                    className={`${b.delayClass} text-left max-w-[215px] rounded-2xl border transition-all duration-200 px-3.5 py-2.5 backdrop-blur-md cursor-pointer ${
-                      active
-                        ? "border-[#8a5d14] bg-[#fffcf6] shadow-[0_14px_34px_rgba(45,32,12,0.12)]"
-                        : "border-[#c7b79a]/65 bg-[#faf5eb]/82 hover:border-[#8a5d14]/70"
-                    }`}
-                  >
-                    <div className="flex items-center gap-2 text-[#8a5d14]">
-                      <Icon className="w-3.5 h-3.5" />
-                      <span className="font-monument text-[11px] uppercase tracking-[0.12em] font-semibold">
-                        {b.label}
-                      </span>
-                    </div>
-                    <p className="text-[11.5px] text-[#574f44] leading-snug mt-1">
-                      {b.note}
-                    </p>
-                  </button>
-                );
-              })}
-            </div>
-
             {/* Clean Centered Continuously Rotating 3D Stone Plinth */}
             <div
               ref={plinthWrapRef}
@@ -334,71 +269,7 @@ export function MonumentWorldHero({
                 <source src="/assets/monument/hero_plinth_rot_loop.mp4" type="video/mp4" />
               </video>
             </div>
-
-            {/* Right Floating Cinema & Systems Beacons */}
-            <div ref={rightBeaconsRef} className="hidden lg:flex flex-col gap-9 absolute right-2 xl:right-6 top-1/2 -translate-y-1/2 z-20 will-change-transform">
-              {[
-                {
-                  id: "cinema",
-                  icon: Film,
-                  label: "Pressure & Time",
-                  note: "Step inside the sunlit stone chamber to view the murals.",
-                  delayClass: "orb-float-b",
-                  targetPct: 0.78,
-                },
-                {
-                  id: "systems",
-                  icon: Sparkles,
-                  label: "5 Shipped Systems",
-                  note: "Clinics, farmers, students, kirana & offline voice.",
-                  delayClass: "orb-float-a",
-                  targetPct: -1,
-                },
-              ].map((b) => {
-                const Icon = b.icon;
-                const active = hoveredBeacon === b.id;
-                return (
-                  <button
-                    key={b.id}
-                    type="button"
-                    onMouseEnter={() => {
-                      setHoveredBeacon(b.id);
-                      if (audioEnabled) workshopAudio.playDialDetent();
-                    }}
-                    onMouseLeave={() => setHoveredBeacon(null)}
-                    onClick={() =>
-                      b.targetPct < 0 ? onJumpToWork() : scrollToProgress(b.targetPct)
-                    }
-                    className={`${b.delayClass} text-left max-w-[215px] rounded-2xl border transition-all duration-200 px-3.5 py-2.5 backdrop-blur-md cursor-pointer ${
-                      active
-                        ? "border-[#8a5d14] bg-[#fffcf6] shadow-[0_14px_34px_rgba(45,32,12,0.12)]"
-                        : "border-[#c7b79a]/65 bg-[#faf5eb]/82 hover:border-[#8a5d14]/70"
-                    }`}
-                  >
-                    <div className="flex items-center gap-2 text-[#8a5d14]">
-                      <Icon className="w-3.5 h-3.5" />
-                      <span className="font-monument text-[11px] uppercase tracking-[0.12em] font-semibold">
-                        {b.label}
-                      </span>
-                    </div>
-                    <p className="text-[11.5px] text-[#574f44] leading-snug mt-1">
-                      {b.note}
-                    </p>
-                  </button>
-                );
-              })}
-            </div>
           </div>
-
-          <button
-            ref={heroCueRef}
-            type="button"
-            onClick={() => scrollToProgress(0.64)}
-            className="relative z-20 inline-flex items-center gap-2 rounded-full border border-[#8a5d14]/40 bg-[#fffcf6]/90 px-4 py-1.5 font-mono-tech text-[10px] sm:text-[10.5px] uppercase tracking-[0.14em] text-[#1a1815] hover:border-[#8a5d14] hover:text-[#8a5d14] shadow-sm transition-colors cursor-pointer whitespace-nowrap"
-          >
-            <span>Scroll inside the stone</span>
-            <ArrowDown className="w-3.5 h-3.5 animate-bounce text-[#8a5d14]" />
-          </button>
         </div>
 
         {/* =============================================================== */}

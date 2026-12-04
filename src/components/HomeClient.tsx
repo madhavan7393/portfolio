@@ -89,7 +89,7 @@ export function HomeClient() {
 
   return (
     <div
-      className="min-h-screen bg-[#faf6ee] text-[#1a1815] pb-24"
+      className="min-h-screen bg-[#faf6ee] text-[#1a1815]"
       style={
         {
           "--bg": "#faf6ee",
@@ -367,61 +367,20 @@ export function HomeClient() {
       </footer>
 
       {/* =================================================================== */}
-      {/* FLOATING BOTTOM DAYLIGHT GLASS DOCK                                 */}
+      {/* FLOATING BOTTOM-LEFT AUDIO TOGGLE                                   */}
       {/* =================================================================== */}
-      <div className="fixed bottom-4 inset-x-0 z-50 px-4 pointer-events-none flex items-center justify-center">
-        <button
-          type="button"
-          onClick={toggleAudio}
-          aria-label="Toggle tactile mechanical audio"
-          className={`pointer-events-auto hidden md:flex fixed bottom-5 left-6 w-11 h-11 rounded-full border items-center justify-center backdrop-blur-xl transition-colors cursor-pointer ${audioEnabled
+      <button
+        type="button"
+        onClick={toggleAudio}
+        aria-label="Toggle tactile mechanical audio"
+        className={`hidden md:flex fixed bottom-5 left-6 z-50 w-11 h-11 rounded-full border items-center justify-center backdrop-blur-xl transition-colors cursor-pointer ${
+          audioEnabled
             ? "border-[#8a5d14] bg-[#8a5d14]/15 text-[#8a5d14]"
             : "border-[#c9b99c]/75 bg-[#fffcf6]/88 text-[#564e44] hover:text-[#1a1815] shadow-[0_8px_24px_rgba(45,32,12,0.1)]"
-            }`}
-        >
-          {audioEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
-        </button>
-
-        <nav
-          aria-label="Primary sections"
-          className="pointer-events-auto flex items-center gap-1 sm:gap-2 rounded-full border border-[#c9b99c]/75 bg-[#fffcf6]/88 backdrop-blur-2xl px-2.5 sm:px-3.5 py-2 shadow-[0_14px_38px_rgba(45,32,12,0.14),inset_0_1px_0_rgba(255,255,255,0.92)]"
-        >
-          {[
-            { id: "stone" as DockSection, label: "Stone", onClick: () => scrollToStagePct(0), desktopOnly: false },
-            { id: "inside" as DockSection, label: "Inside Stone", onClick: () => scrollToStagePct(0.62), desktopOnly: false },
-            { id: "chronicle" as DockSection, label: "Chronicle", onClick: () => scrollToId("chronicle"), desktopOnly: false },
-            { id: "work" as DockSection, label: "Work", onClick: () => scrollToId("work-archive"), desktopOnly: false },
-            { id: "lab" as DockSection, label: "Lab", onClick: () => scrollToId("live-lab"), desktopOnly: true },
-          ].map((item) => {
-            const isActive = activeDock === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={item.onClick}
-                className={`${item.desktopOnly ? "hidden sm:inline-flex " : ""
-                  }rounded-full px-3 sm:px-3.5 py-1.5 text-xs sm:text-[13px] font-medium transition-colors cursor-pointer ${isActive
-                    ? "bg-[#1a1815] text-[#faf6ee] font-semibold"
-                    : "text-[#564e44] hover:text-[#1a1815] hover:bg-black/5"
-                  }`}
-              >
-                {item.label}
-              </button>
-            );
-          })}
-
-          <span className="h-5 w-px bg-[#d6c6ab] mx-1" aria-hidden="true" />
-
-          <a
-            href="/Madhavan_Chandran_Resume.pdf"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 rounded-full bg-[#8a5d14] hover:bg-[#734c0e] text-[#fffcf6] px-3.5 sm:px-4 py-1.5 text-xs sm:text-[13px] font-semibold transition-colors"
-          >
-            Résumé <ArrowUpRight className="w-3.5 h-3.5" />
-          </a>
-        </nav>
-      </div>
+        }`}
+      >
+        {audioEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
+      </button>
     </div>
   );
 }
