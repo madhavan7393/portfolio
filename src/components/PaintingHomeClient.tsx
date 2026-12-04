@@ -739,6 +739,18 @@ export function PaintingHomeClient() {
         {/* STAGE 2: Symmetrical Temple Pillars + Centered Editorial Hero */}
         <div
           ref={sanctuaryStageRef}
+          onMouseMove={(e) => {
+            if (!heroArtRef.current || window.innerWidth < 900) return;
+            const rect = e.currentTarget.getBoundingClientRect();
+            const nx = (e.clientX - rect.left) / rect.width - 0.5;
+            const ny = (e.clientY - rect.top) / rect.height - 0.5;
+            heroArtRef.current.style.transform = `scale(1.03) translate3d(${(-nx * 14).toFixed(1)}px, ${(-ny * 10).toFixed(1)}px, 0)`;
+          }}
+          onMouseLeave={() => {
+            if (heroArtRef.current) {
+              heroArtRef.current.style.transform = "scale(1.03) translate3d(0px, 0px, 0)";
+            }
+          }}
           aria-hidden={!sanctuaryRevealed}
           className={`relative z-30 w-full min-h-[100dvh] pt-28 pb-14 md:pt-36 md:pb-12 flex items-center bg-[#F2ECE1] will-change-[clip-path,opacity] ${
             sanctuaryRevealed
@@ -752,7 +764,10 @@ export function PaintingHomeClient() {
             className="hidden min-[900px]:block absolute inset-0 pointer-events-none select-none overflow-hidden"
             aria-hidden="true"
           >
-            <div ref={heroArtRef} className="w-full h-full scale-[1.03] origin-center will-change-transform relative">
+            <div
+              ref={heroArtRef}
+              className="w-full h-full scale-[1.03] origin-center will-change-transform relative transition-transform duration-500 ease-out"
+            >
               <img
                 src="/assets/painting/hero-fresco.webp"
                 alt=""
@@ -778,6 +793,49 @@ export function PaintingHomeClient() {
             />
           </div>
 
+          {/* Living Fresco Atmosphere: Top-Center Sunburst Rays + Drifting Gold Dust Motes */}
+          <div className="absolute inset-0 pointer-events-none select-none overflow-hidden" aria-hidden="true">
+            <div className="absolute -top-[450px] left-1/2 -translate-x-1/2 w-[900px] h-[900px] opacity-35">
+              <div
+                className="hero-sunburst-rays w-full h-full"
+                style={{
+                  background:
+                    "repeating-conic-gradient(from 0deg, rgba(226,184,87,0.18) 0deg 6deg, transparent 6deg 18deg)",
+                  maskImage: "radial-gradient(circle at center, rgba(0,0,0,0.85) 0%, transparent 62%)",
+                  WebkitMaskImage: "radial-gradient(circle at center, rgba(0,0,0,0.85) 0%, transparent 62%)",
+                }}
+              />
+            </div>
+            {[
+              { left: "34%", top: "78%", size: 3, dur: "8.5s", delay: "0s" },
+              { left: "41%", top: "84%", size: 4, dur: "10.2s", delay: "1.4s" },
+              { left: "48%", top: "72%", size: 2.5, dur: "7.8s", delay: "0.7s" },
+              { left: "53%", top: "86%", size: 3.5, dur: "9.4s", delay: "2.1s" },
+              { left: "59%", top: "75%", size: 3, dur: "8.8s", delay: "0.3s" },
+              { left: "64%", top: "82%", size: 4, dur: "11s", delay: "1.9s" },
+              { left: "38%", top: "64%", size: 2.5, dur: "9.1s", delay: "3.2s" },
+              { left: "46%", top: "58%", size: 3, dur: "7.5s", delay: "2.6s" },
+              { left: "56%", top: "62%", size: 3.5, dur: "10.5s", delay: "0.9s" },
+              { left: "62%", top: "55%", size: 2.5, dur: "8.2s", delay: "3.8s" },
+              { left: "44%", top: "90%", size: 3, dur: "9.8s", delay: "1.1s" },
+              { left: "52%", top: "48%", size: 2.5, dur: "7.9s", delay: "4.1s" },
+            ].map((mote, i) => (
+              <span
+                key={i}
+                className="hero-dust-mote absolute rounded-full bg-[#D4A340]"
+                style={{
+                  left: mote.left,
+                  top: mote.top,
+                  width: `${mote.size}px`,
+                  height: `${mote.size}px`,
+                  boxShadow: "0 0 8px rgba(212,163,64,0.65)",
+                  animationDuration: mote.dur,
+                  animationDelay: mote.delay,
+                }}
+              />
+            ))}
+          </div>
+
           {/* Tablet Symmetrical Sanctuary Mural (768px - 899px) */}
           <div
             data-hero-beat="art"
@@ -799,6 +857,49 @@ export function PaintingHomeClient() {
             />
           </div>
 
+          {/* Living Fresco Atmosphere: Top-Center Sunburst Rays + Drifting Gold Dust Motes */}
+          <div className="absolute inset-0 pointer-events-none select-none overflow-hidden" aria-hidden="true">
+            <div className="absolute -top-[450px] left-1/2 -translate-x-1/2 w-[900px] h-[900px] opacity-35">
+              <div
+                className="hero-sunburst-rays w-full h-full"
+                style={{
+                  background:
+                    "repeating-conic-gradient(from 0deg, rgba(226,184,87,0.18) 0deg 6deg, transparent 6deg 18deg)",
+                  maskImage: "radial-gradient(circle at center, rgba(0,0,0,0.85) 0%, transparent 62%)",
+                  WebkitMaskImage: "radial-gradient(circle at center, rgba(0,0,0,0.85) 0%, transparent 62%)",
+                }}
+              />
+            </div>
+            {[
+              { left: "34%", top: "78%", size: 3, dur: "8.5s", delay: "0s" },
+              { left: "41%", top: "84%", size: 4, dur: "10.2s", delay: "1.4s" },
+              { left: "48%", top: "72%", size: 2.5, dur: "7.8s", delay: "0.7s" },
+              { left: "53%", top: "86%", size: 3.5, dur: "9.4s", delay: "2.1s" },
+              { left: "59%", top: "75%", size: 3, dur: "8.8s", delay: "0.3s" },
+              { left: "64%", top: "82%", size: 4, dur: "11s", delay: "1.9s" },
+              { left: "38%", top: "64%", size: 2.5, dur: "9.1s", delay: "3.2s" },
+              { left: "46%", top: "58%", size: 3, dur: "7.5s", delay: "2.6s" },
+              { left: "56%", top: "62%", size: 3.5, dur: "10.5s", delay: "0.9s" },
+              { left: "62%", top: "55%", size: 2.5, dur: "8.2s", delay: "3.8s" },
+              { left: "44%", top: "90%", size: 3, dur: "9.8s", delay: "1.1s" },
+              { left: "52%", top: "48%", size: 2.5, dur: "7.9s", delay: "4.1s" },
+            ].map((mote, i) => (
+              <span
+                key={i}
+                className="hero-dust-mote absolute rounded-full bg-[#D4A340]"
+                style={{
+                  left: mote.left,
+                  top: mote.top,
+                  width: `${mote.size}px`,
+                  height: `${mote.size}px`,
+                  boxShadow: "0 0 8px rgba(212,163,64,0.65)",
+                  animationDuration: mote.dur,
+                  animationDelay: mote.delay,
+                }}
+              />
+            ))}
+          </div>
+
           {/* Mobile Symmetrical Sanctuary Mural Background (< 768px) */}
           <div
             data-hero-beat="art"
@@ -818,6 +919,49 @@ export function PaintingHomeClient() {
                 background: "linear-gradient(180deg, rgba(242,236,225,0) 0%, rgba(242,236,225,0.96) 100%)",
               }}
             />
+          </div>
+
+          {/* Living Fresco Atmosphere: Top-Center Sunburst Rays + Drifting Gold Dust Motes */}
+          <div className="absolute inset-0 pointer-events-none select-none overflow-hidden" aria-hidden="true">
+            <div className="absolute -top-[450px] left-1/2 -translate-x-1/2 w-[900px] h-[900px] opacity-35">
+              <div
+                className="hero-sunburst-rays w-full h-full"
+                style={{
+                  background:
+                    "repeating-conic-gradient(from 0deg, rgba(226,184,87,0.18) 0deg 6deg, transparent 6deg 18deg)",
+                  maskImage: "radial-gradient(circle at center, rgba(0,0,0,0.85) 0%, transparent 62%)",
+                  WebkitMaskImage: "radial-gradient(circle at center, rgba(0,0,0,0.85) 0%, transparent 62%)",
+                }}
+              />
+            </div>
+            {[
+              { left: "34%", top: "78%", size: 3, dur: "8.5s", delay: "0s" },
+              { left: "41%", top: "84%", size: 4, dur: "10.2s", delay: "1.4s" },
+              { left: "48%", top: "72%", size: 2.5, dur: "7.8s", delay: "0.7s" },
+              { left: "53%", top: "86%", size: 3.5, dur: "9.4s", delay: "2.1s" },
+              { left: "59%", top: "75%", size: 3, dur: "8.8s", delay: "0.3s" },
+              { left: "64%", top: "82%", size: 4, dur: "11s", delay: "1.9s" },
+              { left: "38%", top: "64%", size: 2.5, dur: "9.1s", delay: "3.2s" },
+              { left: "46%", top: "58%", size: 3, dur: "7.5s", delay: "2.6s" },
+              { left: "56%", top: "62%", size: 3.5, dur: "10.5s", delay: "0.9s" },
+              { left: "62%", top: "55%", size: 2.5, dur: "8.2s", delay: "3.8s" },
+              { left: "44%", top: "90%", size: 3, dur: "9.8s", delay: "1.1s" },
+              { left: "52%", top: "48%", size: 2.5, dur: "7.9s", delay: "4.1s" },
+            ].map((mote, i) => (
+              <span
+                key={i}
+                className="hero-dust-mote absolute rounded-full bg-[#D4A340]"
+                style={{
+                  left: mote.left,
+                  top: mote.top,
+                  width: `${mote.size}px`,
+                  height: `${mote.size}px`,
+                  boxShadow: "0 0 8px rgba(212,163,64,0.65)",
+                  animationDuration: mote.dur,
+                  animationDelay: mote.delay,
+                }}
+              />
+            ))}
           </div>
 
           <div className="relative z-10 w-full max-w-6xl mx-auto px-5 sm:px-8">
@@ -1434,6 +1578,27 @@ export function PaintingHomeClient() {
         img[src*="/assets/painting/ornament-ankh"] {
           animation: assetAnkhPulse 3.6s ease-in-out infinite;
           will-change: transform, filter;
+        }
+        @keyframes heroSunburstSpin {
+          from { transform: rotate(0deg); }
+          to { transform: rotate(360deg); }
+        }
+        @keyframes heroDustRise {
+          0% { transform: translate3d(0px, 0px, 0) scale(0.8); opacity: 0; }
+          20% { opacity: 0.75; }
+          50% { transform: translate3d(10px, -65px, 0) scale(1.1); opacity: 0.55; }
+          80% { opacity: 0.25; }
+          100% { transform: translate3d(-8px, -135px, 0) scale(0.75); opacity: 0; }
+        }
+        .hero-sunburst-rays {
+          animation: heroSunburstSpin 48s linear infinite;
+          will-change: transform;
+        }
+        .hero-dust-mote {
+          animation-name: heroDustRise;
+          animation-timing-function: ease-in-out;
+          animation-iteration-count: infinite;
+          will-change: transform, opacity;
         }
       `}</style>
     </div>
