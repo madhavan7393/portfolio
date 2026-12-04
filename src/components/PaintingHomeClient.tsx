@@ -815,15 +815,19 @@ export function PaintingHomeClient() {
         </div>
       </section>
 
-      {/* Architectural Ornament Crest: Winged Scarab separating Hero & Work */}
+      {/* Architectural Ornament Crest: Winged Scarab with flanking half-lines separating Hero & Work */}
       <div className="relative bg-[#F2ECE1] pt-10 pb-2 px-5 sm:px-8 flex items-center justify-center select-none" aria-hidden="true">
-        <img
-          src="/assets/painting/glyph-scarab.webp"
-          alt=""
-          width={843}
-          height={427}
-          className="w-20 sm:w-24 h-auto"
-        />
+        <div className="w-full max-w-5xl flex items-center gap-5">
+          <div className="h-px flex-1 bg-[#D9CEB8]" />
+          <img
+            src="/assets/painting/glyph-scarab.webp"
+            alt=""
+            width={843}
+            height={427}
+            className="w-20 sm:w-24 h-auto"
+          />
+          <div className="h-px flex-1 bg-[#D9CEB8]" />
+        </div>
       </div>
 
       {/* SECTION 2: Work + Signature Peeking Scribe Mascot */}
