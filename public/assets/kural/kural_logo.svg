@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <!-- 7 Pulli Dots (4 in top line, 3 in bottom line) -->
+  <circle cx="28" cy="42" r="5" fill="#7A1C28" />
+  <circle cx="49" cy="42" r="5" fill="#7A1C28" />
+  <circle cx="71" cy="42" r="4.5" fill="#7A1C28" />
+  <circle cx="92" cy="42" r="5" fill="#7A1C28" />
+  <circle cx="38" cy="74" r="5" fill="#7A1C28" />
+  <circle cx="60" cy="74" r="7" fill="#D97706" stroke="#7A1C28" stroke-width="1.5" />
+  <circle cx="82" cy="74" r="5" fill="#7A1C28" />
+
+  <!-- Acoustic Voice Wave Ripples -->
+  <path d="M10 42 C10 18 36 18 36 42" stroke="#D97706" stroke-width="2.5" stroke-linecap="round" opacity="0.8" />
+  <path d="M110 42 C110 18 84 18 84 42" stroke="#D97706" stroke-width="2.5" stroke-linecap="round" opacity="0.8" />
+  <path d="M4 42 C4 10 42 10 42 42" stroke="#D97706" stroke-width="1.5" stroke-linecap="round" opacity="0.45" />
+  <path d="M116 42 C116 10 78 10 78 42" stroke="#D97706" stroke-width="1.5" stroke-linecap="round" opacity="0.45" />
+
+  <!-- Continuous 4+3 Thirukkural Couplet Kolam Ribbon -->
+  <path d="M16 42 C16 26 38 26 38 42 C38 58 26 58 26 74 C26 90 48 90 48 74 C48 58 72 58 72 74 C72 90 94 90 94 74 C94 58 82 58 82 42 C82 26 104 26 104 42 C104 58 82 58 60 42 C49 32 60 22 60 22 C60 22 71 32 60 42" 
+        stroke="#7A1C28" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

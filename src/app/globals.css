@@ -1,0 +1,173 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #f6f3ec;
+  --bg-elevated: #ede8dc;
+  --bg-card: #fbf9f4;
+  --fg: #14171c;
+  --fg-muted: #555961;
+  --fg-subtle: #7f848c;
+  --border: rgba(20, 23, 28, 0.12);
+  --border-strong: rgba(20, 23, 28, 0.24);
+  --grid-minor: rgba(20, 23, 28, 0.035);
+  --grid-major: rgba(20, 23, 28, 0.075);
+  --accent: #b92b20;
+  --accent-soft: rgba(185, 43, 32, 0.08);
+  --glass: rgba(246, 243, 236, 0.9);
+  --shadow-card: 0 10px 30px -14px rgba(20, 23, 28, 0.09);
+  --shadow-hover: 0 18px 42px -16px rgba(20, 23, 28, 0.14);
+}
+
+html.dark {
+  --bg: #0f161d;
+  --bg-elevated: #14202b;
+  --bg-card: #192632;
+  --fg: #ede6d6;
+  --fg-muted: #b0bcc7;
+  --fg-subtle: #788694;
+  --border: rgba(212, 164, 74, 0.18);
+  --border-strong: rgba(212, 164, 74, 0.34);
+  --grid-minor: rgba(237, 230, 214, 0.03);
+  --grid-major: rgba(237, 230, 214, 0.06);
+  --accent: #d4a44a;
+  --accent-soft: rgba(212, 164, 74, 0.14);
+  --glass: rgba(27, 43, 56, 0.86);
+  --shadow-card: 0 16px 40px -12px rgba(0, 0, 0, 0.55);
+  --shadow-hover: 0 26px 60px -14px rgba(0, 0, 0, 0.72);
+}
+
+html {
+  scroll-behavior: smooth;
+  overflow-x: clip;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+@font-face {
+  font-family: "NewGardiner";
+  src: url("/fonts/NewGardiner.woff2") format("woff2"),
+       url("/fonts/NewGardiner.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+.font-hieroglyph {
+  font-family: "NewGardiner", "Segoe UI Historic", "Noto Sans Egyptian Hieroglyphs", sans-serif;
+  font-feature-settings: "liga" 1;
+}
+
+.font-monument {
+  font-family: var(--font-monument), var(--font-monument-deco), Georgia, serif;
+}
+
+.font-monument-deco {
+  font-family: var(--font-monument-deco), var(--font-monument), Georgia, serif;
+}
+
+.font-serif-display {
+  font-family: var(--font-monument), Georgia, serif;
+  letter-spacing: 0.02em;
+  line-height: 0.96;
+}
+
+.font-essay {
+  font-family: var(--font-essay), Georgia, serif;
+}
+
+.font-mono-tech {
+  font-family: var(--font-mono), ui-monospace, monospace;
+}
+
+@keyframes orbFloatA {
+  0%, 100% {
+    transform: translate3d(0, 0px, 0) rotate(-1deg);
+  }
+  50% {
+    transform: translate3d(0, -8px, 0) rotate(1deg);
+  }
+}
+
+@keyframes orbFloatB {
+  0%, 100% {
+    transform: translate3d(0, -4px, 0) rotate(1deg);
+  }
+  50% {
+    transform: translate3d(0, 6px, 0) rotate(-1deg);
+  }
+}
+
+@keyframes slowSpinRing {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes slowSpinReverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+.orb-float-a {
+  animation: orbFloatA 6.4s ease-in-out infinite;
+}
+
+.orb-float-b {
+  animation: orbFloatB 7.2s ease-in-out infinite;
+}
+
+.mandala-spin {
+  animation: slowSpinRing 46s linear infinite;
+}
+
+.mandala-spin-rev {
+  animation: slowSpinReverse 64s linear infinite;
+}
+
+/* Horizontal snap track */
+.snap-track {
+  display: flex;
+  gap: 1.5rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+.snap-track::-webkit-scrollbar {
+  height: 6px;
+}
+
+.snap-track::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 999px;
+}
+
+.snap-slide {
+  scroll-snap-align: center;
+  flex: 0 0 auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
