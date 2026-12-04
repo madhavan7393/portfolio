@@ -1,16 +1,6 @@
-import React, { Suspense } from "react";
-import { HomeClient } from "@/components/HomeClient";
+import React from "react";
+import { PaintingHomeClient } from "@/components/PaintingHomeClient";
 
 export default function HomePage() {
-  return (
-    <Suspense
-      fallback={
-        <div className="min-h-screen flex items-center justify-center font-mono-tech text-xs text-[var(--fg-muted)]">
-          Loading portfolio…
-        </div>
-      }
-    >
-      <HomeClient />
-    </Suspense>
-  );
+  return <PaintingHomeClient />;
 }
