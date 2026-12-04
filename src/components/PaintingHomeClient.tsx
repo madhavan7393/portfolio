@@ -750,7 +750,7 @@ export function PaintingHomeClient() {
           {/* Desktop Symmetrical Sanctuary Mural (Columns framing left & right, sunlit center opening) */}
           <div
             data-hero-beat="art"
-            className="hidden md:block absolute inset-0 pointer-events-none select-none overflow-hidden"
+            className="hidden lg:block absolute inset-0 pointer-events-none select-none overflow-hidden"
             aria-hidden="true"
           >
             <div ref={heroArtRef} className="w-full h-full scale-[1.03] origin-center will-change-transform relative">
@@ -779,6 +779,48 @@ export function PaintingHomeClient() {
             />
           </div>
 
+          {/* Tablet Symmetrical Sanctuary Mural (768px - 1023px) */}
+          <div
+            data-hero-beat="art"
+            className="hidden md:block lg:hidden absolute inset-0 pointer-events-none select-none overflow-hidden"
+            aria-hidden="true"
+          >
+            <img
+              src="/assets/painting/hero-fresco-tablet.webp"
+              alt=""
+              width={1792}
+              height={2400}
+              className="w-full h-full object-cover object-center"
+            />
+            <div
+              className="absolute inset-x-0 bottom-0 h-28"
+              style={{
+                background: "linear-gradient(180deg, rgba(242,236,225,0) 0%, rgba(242,236,225,0.96) 100%)",
+              }}
+            />
+          </div>
+
+          {/* Mobile Symmetrical Sanctuary Mural Background */}
+          <div
+            data-hero-beat="art"
+            className="md:hidden absolute inset-0 pointer-events-none select-none overflow-hidden"
+            aria-hidden="true"
+          >
+            <img
+              src="/assets/painting/hero-fresco-mobile.webp"
+              alt=""
+              width={1536}
+              height={2752}
+              className="w-full h-full object-cover object-center"
+            />
+            <div
+              className="absolute inset-x-0 bottom-0 h-28"
+              style={{
+                background: "linear-gradient(180deg, rgba(242,236,225,0) 0%, rgba(242,236,225,0.96) 100%)",
+              }}
+            />
+          </div>
+
           <div className="relative z-10 w-full max-w-6xl mx-auto px-5 sm:px-8">
             <div className="max-w-xl lg:max-w-[630px] mx-auto text-center space-y-6">
               <div data-hero-beat="headline">
@@ -796,20 +838,6 @@ export function PaintingHomeClient() {
                   user-centric research to drive impactful solutions.
                 </p>
               </div>
-            </div>
-
-            {/* Mobile Visible Fresco Frame */}
-            <div
-              data-hero-beat="art"
-              className="mt-10 md:hidden rounded-2xl overflow-hidden border border-[#D9CEB8] bg-[#FBF8F0]"
-            >
-              <img
-                src="/assets/painting/hero-fresco.webp"
-                alt="Sunlit limestone sanctuary pillars with golden rays descending over carved plaster walls"
-                width={2752}
-                height={1536}
-                className="w-full h-auto object-cover object-center"
-              />
             </div>
           </div>
         </div>
