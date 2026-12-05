@@ -79,7 +79,7 @@ const MADHAVAN_PROJECTS: WorkProject[] = [
     impactBadge: "30,000+ Merchants Scaled",
     ticker:
       "POS Application · 2019 · Retail · Mobile · Tablet · Billing · Inventory · Android · Offline-First · Ownership · ",
-    href: "/work/queuebuster",
+    href: "/work/qbapp",
     image: "/assets/work/qbapp.png",
     imageAlt: "QueueBuster Android POS tablet application billing interface",
   },
@@ -94,7 +94,7 @@ const MADHAVAN_PROJECTS: WorkProject[] = [
     impactBadge: "Omnichannel POS + Khata",
     ticker:
       "E-Commerce Platform · 2021 · Storefront Builder · Catalog · Payments · Order Management · Responsive · Multi-Vendor · B2B · Ownership · ",
-    href: "/work/queuebuster",
+    href: "/work/estore",
     image: "/assets/work/estore.png",
     imageAlt: "QueueBuster eStore multi-vertical commerce architecture diagram",
   },
@@ -355,6 +355,13 @@ export function PaintingHomeClient() {
   const [awakening, setAwakening] = useState(false);
   const [sanctuaryRevealed, setSanctuaryRevealed] = useState(false);
 
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("auth") === "recruiter") {
+      sessionStorage.setItem("case_study_unlocked", "1");
+    }
+  }, []);
+
   const awakeningStartedRef = useRef(false);
   const sanctuaryRevealedRef = useRef(false);
 
@@ -395,35 +402,35 @@ export function PaintingHomeClient() {
 
     // Rosetta Decipher: tactile stone sink + sequential terracotta glow -> English Hero H1
     if (stoneEl) {
-      tl.to(stoneEl, { scale: 0.94, y: 6, duration: 0.12, ease: "power2.out" }, 0)
-        .to(stoneEl, { y: 68, scale: 0.84, opacity: 0, duration: 0.44, ease: "power3.out" }, 0.12);
+      tl.to(stoneEl, { scale: 0.94, y: 6, duration: 0.22, ease: "power2.out" }, 0)
+        .to(stoneEl, { y: 68, scale: 0.84, opacity: 0, duration: 0.9, ease: "power3.out" }, 0.22);
     }
     if (glyphChars?.length) {
       tl.to(
         glyphChars,
-        { color: "#9A3F1B", y: -8, scale: 1.18, duration: 0.16, stagger: 0.045, ease: "power2.out" },
-        0.04
+        { color: "#9A3F1B", y: -8, scale: 1.18, duration: 0.35, stagger: 0.08, ease: "power2.out" },
+        0.08
       ).to(
         glyphChars,
-        { y: 36, scale: 0.9, opacity: 0, duration: 0.28, stagger: 0.035, ease: "power3.out" },
-        0.3
+        { y: 36, scale: 0.9, opacity: 0, duration: 0.65, stagger: 0.06, ease: "power3.out" },
+        0.75
       );
     }
     if (glyphLines?.length) {
       tl.to(
         [glyphLines[0], glyphLines[2]].filter(Boolean),
-        { y: 24, opacity: 0, duration: 0.3, stagger: 0.06, ease: "power2.out" },
-        0.16
+        { y: 24, opacity: 0, duration: 0.65, stagger: 0.12, ease: "power2.out" },
+        0.35
       );
     }
 
     tl.add(() => {
       sanctuaryRevealedRef.current = true;
       setSanctuaryRevealed(true);
-    }, 0.36);
+    }, 0.95);
 
     if (portalEl) {
-      tl.fromTo(portalEl, { opacity: 0, scale: 1.03 }, { opacity: 1, scale: 1, duration: 0.6, ease: "power3.out" }, 0.36);
+      tl.fromTo(portalEl, { opacity: 0, scale: 1.03 }, { opacity: 1, scale: 1, duration: 1.1, ease: "power3.out" }, 0.95);
     }
     if (artEl) {
       tl.fromTo(artEl, { scale: 1.08 }, { scale: 1.03, duration: 0.72, ease: "power3.out" }, 0.36);
@@ -1478,9 +1485,19 @@ export function PaintingHomeClient() {
                 </a>
               </div>
 
-              <p className="pt-3 text-xs sm:text-[13px] text-[#5C5245]">
-                Designed, Debated &amp; Built with AI in Google Antigravity
-              </p>
+              <div className="pt-3 space-y-1.5 text-xs sm:text-[13px] text-[#5C5245]">
+                <p>Designed, Debated &amp; Built with AI in Google Antigravity</p>
+                <p>
+                  <a
+                    href="https://test.madhvan.site"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline underline-offset-4 hover:text-[#1F1A14] transition"
+                  >
+                    Old Portfolio
+                  </a>
+                </p>
+              </div>
             </div>
           </div>
 

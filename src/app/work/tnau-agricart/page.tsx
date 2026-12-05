@@ -106,10 +106,6 @@ export default function TnauCaseStudyPage() {
     >
       {/* 00 INTRO */}
       <section id="hero" className="scroll-mt-12 pb-12 border-b border-[var(--border)] space-y-5">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-700 dark:text-emerald-300 font-mono-tech text-[11px]">
-          Case Study · Web (B2B SaaS)
-        </div>
-
         <h1 className="font-serif-display text-4xl sm:text-6xl leading-[1.05]">
           Empowering TN Government through Digital Solutions
         </h1>

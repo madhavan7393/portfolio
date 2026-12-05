@@ -50,6 +50,22 @@ export function CaseStudyShell({
   const [researchOpen, setResearchOpen] = useState(false);
   const [activeId, setActiveId] = useState(toc[0]?.id ?? "");
   const [showTldr, setShowTldr] = useState(false);
+  const [unlocked, setUnlocked] = useState(false);
+  const [authChecked, setAuthChecked] = useState(false);
+  const [passwordInput, setPasswordInput] = useState("");
+  const [passwordError, setPasswordError] = useState("");
+
+  useEffect(() => {
+    document.documentElement.setAttribute("data-theme", "light");
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("auth") === "recruiter") {
+      sessionStorage.setItem("case_study_unlocked", "1");
+      setUnlocked(true);
+    } else if (sessionStorage.getItem("case_study_unlocked") === "1") {
+      setUnlocked(true);
+    }
+    setAuthChecked(true);
+  }, []);
 
   useEffect(() => {
     const allIds = [...toc.map((t) => t.id), ...researchItems.map((r) => r.id)];
@@ -83,10 +99,20 @@ export function CaseStudyShell({
 
   return (
     <div
-      className="min-h-screen flex flex-col lg:flex-row font-sans"
+      className="min-h-screen flex flex-col lg:flex-row font-sans bg-white text-[#1F1A14]"
       style={{
         ["--case-brand" as string]: brandAccent,
         ["--font-monument" as string]: "var(--font-sans)",
+        ["--bg" as string]: "#FFFFFF",
+        ["--bg-elevated" as string]: "#FAF8F4",
+        ["--bg-card" as string]: "#FAF8F4",
+        ["--surface" as string]: "#FAF8F4",
+        ["--fg" as string]: "#1F1A14",
+        ["--fg-muted" as string]: "#5C5245",
+        ["--card" as string]: "#FAF8F4",
+        ["--border" as string]: "#E6DEC9",
+        ["--border-strong" as string]: "#D0C5AE",
+        ["--glass" as string]: "rgba(255, 255, 255, 0.9)",
       }}
     >
       {/* Persistent Left Sticky Monolith Rail */}
@@ -94,7 +120,7 @@ export function CaseStudyShell({
         <div>
           <div className="flex items-center justify-between gap-2 mb-8">
             <Link
-              href="/"
+              href="/#work"
               className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-[var(--border-strong)] font-mono-tech text-[10px] tracking-[0.16em] uppercase hover:border-[var(--accent)] hover:text-[var(--accent)] transition"
             >
               <ArrowLeft className="w-3 h-3" />
@@ -188,7 +214,7 @@ export function CaseStudyShell({
       {/* Mobile Sticky Top Header */}
       <div className="lg:hidden sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--glass)] backdrop-blur-md px-4 py-3 flex items-center justify-between gap-2">
         <Link
-          href="/"
+          href="/#work"
           className="inline-flex items-center gap-1.5 font-mono-tech text-[10px] uppercase tracking-[0.14em] px-2.5 py-1 border border-[var(--border-strong)]"
         >
           <ArrowLeft className="w-3 h-3" /> Back
@@ -199,6 +225,62 @@ export function CaseStudyShell({
 
       {/* Main Content */}
       <main className="flex-1 min-w-0 relative">
+        {authChecked && !unlocked && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#1F1A14]/45 backdrop-blur-md p-4">
+            <div className="w-full max-w-md rounded-2xl border border-[#E6DEC9] bg-white p-7 shadow-2xl space-y-5">
+              <div className="space-y-1.5">
+                <p className="font-mono-tech text-[10px] uppercase tracking-[0.18em] text-[#9A3F1B]">
+                  Protected Case Study
+                </p>
+                <h2 className="text-2xl font-semibold text-[#1F1A14]">{projectTitle}</h2>
+                <p className="text-sm text-[#5C5245]">
+                  Enter the password to view this case study. Once unlocked, all case studies
+                  remain open for your session.
+                </p>
+              </div>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (passwordInput.trim() === "free") {
+                    sessionStorage.setItem("case_study_unlocked", "1");
+                    setUnlocked(true);
+                    setPasswordError("");
+                  } else {
+                    setPasswordError("Incorrect password. Please try again.");
+                  }
+                }}
+                className="space-y-3"
+              >
+                <input
+                  type="password"
+                  value={passwordInput}
+                  onChange={(e) => {
+                    setPasswordInput(e.target.value);
+                    if (passwordError) setPasswordError("");
+                  }}
+                  placeholder="Enter password"
+                  autoFocus
+                  className="w-full rounded-xl border border-[#D0C5AE] bg-[#FAF8F4] px-4 py-2.5 text-sm text-[#1F1A14] outline-none focus:border-[#9A3F1B]"
+                />
+                {passwordError && <p className="text-xs text-rose-600">{passwordError}</p>}
+                <div className="flex items-center justify-between gap-3 pt-1">
+                  <Link
+                    href="/#work"
+                    className="px-4 py-2 rounded-xl border border-[#D0C5AE] text-xs font-medium text-[#5C5245] hover:text-[#1F1A14] transition"
+                  >
+                    Back
+                  </Link>
+                  <button
+                    type="submit"
+                    className="px-5 py-2 rounded-xl bg-[#9A3F1B] text-white text-xs font-semibold hover:bg-[#7F3315] transition cursor-pointer"
+                  >
+                    Unlock Case Study
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
 
         {/* 30s Brief Overlay */}
         {showTldr && tldrSummary && (
