@@ -14,7 +14,8 @@ export interface SpecAnnotation {
 
 interface ZoomablePlateProps {
   src: string;
-  title: string;
+  alt?: string;
+  title?: string;
   caption?: string;
   tag?: string;
   inkNote?: string;
@@ -25,7 +26,8 @@ interface ZoomablePlateProps {
 
 export function ZoomablePlate({
   src,
-  title,
+  alt,
+  title: titleProp,
   caption,
   tag,
   inkNote,
@@ -33,6 +35,7 @@ export function ZoomablePlate({
   defaultAnnotations = true,
   frameTone = "light",
 }: ZoomablePlateProps) {
+  const title = titleProp ?? alt ?? caption ?? "";
   const { openLightbox } = useLightbox();
   const [showPins, setShowPins] = useState(defaultAnnotations);
   const [activePin, setActivePin] = useState<number | null>(

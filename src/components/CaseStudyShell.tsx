@@ -19,7 +19,8 @@ export interface ResearchAppendixItem {
 
 interface CaseStudyShellProps {
   projectTitle: string;
-  projectSub: string;
+  projectSub?: string;
+  projectMeta?: string;
   brandAccent?: string;
   toc: TocItem[];
   researchItems?: ResearchAppendixItem[];
@@ -31,20 +32,36 @@ interface CaseStudyShellProps {
   };
   prevCase?: { href: string; title: string; tag: string };
   nextCase?: { href: string; title: string; tag: string };
+  prevProject?: { href: string; title: string; subtitle: string };
+  nextProject?: { href: string; title: string; subtitle: string };
   children: React.ReactNode;
 }
 
 export function CaseStudyShell({
   projectTitle,
-  projectSub,
+  projectSub: projectSubProp,
+  projectMeta,
   brandAccent = "#d96b34",
   toc,
   researchItems = [],
   tldrSummary,
-  prevCase,
-  nextCase,
+  prevCase: prevCaseProp,
+  nextCase: nextCaseProp,
+  prevProject,
+  nextProject,
   children,
 }: CaseStudyShellProps) {
+  const projectSub = projectSubProp ?? projectMeta ?? "";
+  const prevCase =
+    prevCaseProp ??
+    (prevProject
+      ? { href: prevProject.href, title: prevProject.title, tag: prevProject.subtitle }
+      : undefined);
+  const nextCase =
+    nextCaseProp ??
+    (nextProject
+      ? { href: nextProject.href, title: nextProject.title, tag: nextProject.subtitle }
+      : undefined);
   const { theme, toggleTheme } = useTheme();
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [researchOpen, setResearchOpen] = useState(false);
