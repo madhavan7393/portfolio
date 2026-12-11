@@ -1301,9 +1301,9 @@ export function PaintingHomeClient() {
           className="min-h-0 bg-[#F2ECE1]"
           contentClassName="min-h-0 pt-12 pb-16 sm:pt-14 sm:pb-20 px-5 sm:px-8 items-stretch text-left"
         >
-          <div className="w-full max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-[minmax(0,1.02fr)_minmax(0,0.98fr)] gap-12 lg:gap-16 items-center">
+          <div className="w-full max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-[minmax(0,1.02fr)_minmax(0,0.98fr)] gap-12 lg:gap-16 items-center">
             {/* Left Column: Small Seamless Plinth + Left-Aligned Closing Message & CTAs */}
-            <div data-scroll-item className="flex flex-col items-center text-center md:items-start md:text-left">
+            <div data-scroll-item className="min-w-0 w-full flex flex-col items-center text-center lg:items-start lg:text-left">
               <SeamlessFrescoVideo
                 videoSrc="/assets/monument/hero_plinth_rot_loop.mp4"
                 posterSrc="/assets/monument/hero_plinth_rot_poster.webp"
@@ -1311,7 +1311,7 @@ export function PaintingHomeClient() {
                 width={1280}
                 height={720}
                 maskUrl="/assets/monument/hero_plinth_mask.png"
-                className="w-[260px] sm:w-[300px] md:w-[360px] mx-auto md:mx-0 md:-ml-12 select-none pointer-events-none"
+                className="w-[260px] sm:w-[300px] lg:w-[360px] mx-auto lg:mx-0 lg:-ml-12 select-none pointer-events-none"
                 mediaClassName="object-contain brightness-[1.016]"
               />
 
@@ -1329,11 +1329,11 @@ export function PaintingHomeClient() {
                     className="w-7 sm:w-8 h-auto shrink-0 select-none"
                   />
                 </div>
-                <p className="text-sm sm:text-base text-[#5C5245] leading-relaxed sm:whitespace-nowrap">
+                <p className="text-sm sm:text-base text-[#5C5245] leading-relaxed lg:whitespace-nowrap">
                   Drop me a message if you are interested in having a conversation.
                 </p>
 
-                <div className="pt-3 flex flex-wrap items-center justify-center md:justify-start gap-3.5">
+                <div className="pt-3 flex flex-wrap items-center justify-center lg:justify-start gap-3.5">
                   <a
                     href="https://calendly.com/madhavan7393/15-minute-google-meet"
                     target="_blank"
@@ -1443,11 +1443,11 @@ export function PaintingHomeClient() {
                   </div>
 
                   <div
-                    className="grid gap-[2px] w-full overflow-x-auto pb-0.5"
+                    className="grid gap-[2px] w-full pb-0.5"
                     style={{
-                      gridTemplateRows: "repeat(7, 7px)",
+                      gridTemplateRows: "repeat(7, minmax(0, 1fr))",
                       gridAutoFlow: "column",
-                      gridAutoColumns: "7px",
+                      gridAutoColumns: "minmax(0, 1fr)",
                     }}
                     aria-label="GitHub contribution activity grid"
                   >
@@ -1477,7 +1477,7 @@ export function PaintingHomeClient() {
             </div>
 
             {/* Right Column: Bigger Interactive ReceiptPrinter aligned to bottom of GitHub widget */}
-            <div data-scroll-item className="flex justify-center md:justify-end md:self-end">
+            <div data-scroll-item className="flex justify-center lg:justify-end lg:self-end">
               <ReceiptPrinter
                 merchant="Resume"
                 previewImage="/assets/painting/madhavan-resume-preview.png"
