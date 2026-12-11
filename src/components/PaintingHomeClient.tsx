@@ -5,6 +5,13 @@ import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowUpRight, Calendar, Check, Copy, Plus } from "lucide-react";
+import RainGlassBackground from "@/components/kokonutui/rain-glass-background";
+import CausticsBackground from "@/components/kokonutui/caustics-background";
+import GlitchText from "@/components/kokonutui/glitch-text";
+import TypewriterTitle from "@/components/kokonutui/type-writer";
+import DynamicText from "@/components/kokonutui/dynamic-text";
+import ReceiptPrinter from "@/components/kokonutui/receipt-printer";
+import ShapeHero, { type HeroShape } from "@/components/kokonutui/shape-hero";
 import "@/app/painting/painting.css";
 
 interface WorkProject {
@@ -201,13 +208,13 @@ function SeamlessFrescoVideo({
   const maskClass = !maskUrl && feathered ? "paint-video-mask" : "";
   const maskStyle = maskUrl
     ? {
-        WebkitMaskImage: `url(${maskUrl})`,
-        maskImage: `url(${maskUrl})`,
-        WebkitMaskSize: "100% 100%",
-        maskSize: "100% 100%",
-        WebkitMaskRepeat: "no-repeat",
-        maskRepeat: "no-repeat",
-      }
+      WebkitMaskImage: `url(${maskUrl})`,
+      maskImage: `url(${maskUrl})`,
+      WebkitMaskSize: "100% 100%",
+      maskSize: "100% 100%",
+      WebkitMaskRepeat: "no-repeat",
+      maskRepeat: "no-repeat",
+    }
     : undefined;
 
   return (
@@ -220,9 +227,8 @@ function SeamlessFrescoVideo({
         alt={alt}
         width={width}
         height={height}
-        className={`paint-video-fade block w-full h-full object-contain ${
-          ready && !reduceMotion ? "opacity-0" : "opacity-100"
-        }`}
+        className={`paint-video-fade block w-full h-full object-contain ${ready && !reduceMotion ? "opacity-0" : "opacity-100"
+          }`}
       />
       {!reduceMotion && (
         <video
@@ -239,9 +245,8 @@ function SeamlessFrescoVideo({
           aria-hidden="true"
           onCanPlay={() => setReady(true)}
           onPlaying={() => setReady(true)}
-          className={`paint-video-fade absolute inset-0 pointer-events-none w-full h-full ${mediaClassName} ${
-            ready ? "opacity-100" : "opacity-0"
-          }`}
+          className={`paint-video-fade absolute inset-0 pointer-events-none w-full h-full ${mediaClassName} ${ready ? "opacity-100" : "opacity-0"
+            }`}
         />
       )}
     </div>
@@ -344,16 +349,45 @@ const HERO_MAIN_GLYPHS = [
   "\u{13216}",
 ];
 
+const SENIOR_DESIGNER_SHAPES: HeroShape[] = [
+  { id: "strategy", content: "Product Strategy", className: "h-11 px-5 text-sm font-medium border border-[#D9CEB8] bg-[#FBF8F0]/90 text-[#1F1A14]" },
+  { id: "systems", content: "Design Systems", className: "h-11 px-5 text-sm font-medium bg-[#9A3F1B] text-[#FBF8F0]" },
+  { id: "research", content: "User Research", className: "h-11 px-5 text-sm font-medium border border-[#D9CEB8] bg-[#FBF8F0]/90 text-[#1F1A14]" },
+  { id: "ia", content: "Information Architecture", className: "h-11 px-5 text-sm font-medium bg-[#1E3A5F] text-[#FBF8F0]" },
+  { id: "interaction", content: "Interaction Design", className: "h-11 px-5 text-sm font-medium border border-[#D9CEB8] bg-[#FBF8F0]/90 text-[#1F1A14]" },
+  { id: "ai-ux", content: "AI Workflows", className: "h-11 px-5 text-sm font-medium bg-[#1F1A14] text-[#FBF8F0]" },
+  { id: "usability", content: "Usability Testing", className: "h-11 px-5 text-sm font-medium border border-[#D9CEB8] bg-[#FBF8F0]/90 text-[#1F1A14]" },
+  { id: "prototyping", content: "Prototyping", className: "h-11 px-5 text-sm font-medium border border-[#D9CEB8] bg-[#FBF8F0]/90 text-[#1F1A14]" },
+  { id: "field", content: "Field Research", className: "h-11 px-5 text-sm font-medium bg-[#9A3F1B] text-[#FBF8F0]" },
+  { id: "a11y", content: "Accessibility", className: "h-11 px-5 text-sm font-medium border border-[#D9CEB8] bg-[#FBF8F0]/90 text-[#1F1A14]" },
+  { id: "zero-to-one", content: "0→1 Product", className: "h-11 px-5 text-sm font-medium bg-[#1E3A5F] text-[#FBF8F0]" },
+  { id: "stakeholders", content: "Stakeholder Alignment", className: "h-11 px-5 text-sm font-medium border border-[#D9CEB8] bg-[#FBF8F0]/90 text-[#1F1A14]" },
+];
+
 export function PaintingHomeClient() {
   const rootRef = useRef<HTMLDivElement>(null);
-  const heroArtRef = useRef<HTMLDivElement>(null);
   const peekTrackRef = useRef<HTMLDivElement>(null);
-  const stoneWrapRef = useRef<HTMLDivElement>(null);
   const glyphGroupRef = useRef<HTMLDivElement>(null);
   const sanctuaryStageRef = useRef<HTMLDivElement>(null);
+  const splashPointerDownRef = useRef<{ x: number; y: number } | null>(null);
 
-  const [awakening, setAwakening] = useState(false);
   const [sanctuaryRevealed, setSanctuaryRevealed] = useState(false);
+  const [githubActivity, setGithubActivity] = useState<{ data?: number[]; endDate?: string }>({});
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/github-activity")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((json) => {
+        if (active && json?.data?.length) {
+          setGithubActivity({ data: json.data, endDate: json.endDate });
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -375,14 +409,12 @@ export function PaintingHomeClient() {
     if (sanctuaryRevealedRef.current) return;
     awakeningStartedRef.current = true;
     sanctuaryRevealedRef.current = true;
-    setAwakening(true);
     setSanctuaryRevealed(true);
   }, []);
 
   const triggerAwakening = useCallback(() => {
     if (awakeningStartedRef.current || sanctuaryRevealedRef.current) return;
     awakeningStartedRef.current = true;
-    setAwakening(true);
 
     const prefersReduced =
       typeof window !== "undefined" &&
@@ -394,48 +426,68 @@ export function PaintingHomeClient() {
 
     const glyphLines = glyphGroupRef.current?.querySelectorAll<HTMLElement>("[data-glyph-line]");
     const glyphChars = glyphGroupRef.current?.querySelectorAll<HTMLElement>("[data-glyph-char]");
-    const stoneEl = stoneWrapRef.current;
     const portalEl = sanctuaryStageRef.current;
-    const artEl = heroArtRef.current;
 
     const tl = gsap.timeline();
 
-    // Rosetta Decipher: tactile stone sink + sequential terracotta glow -> English Hero H1
-    if (stoneEl) {
-      tl.to(stoneEl, { scale: 0.94, y: 6, duration: 0.22, ease: "power2.out" }, 0)
-        .to(stoneEl, { y: 68, scale: 0.84, opacity: 0, duration: 0.9, ease: "power3.out" }, 0.22);
-    }
     if (glyphChars?.length) {
       tl.to(
         glyphChars,
-        { color: "#9A3F1B", y: -8, scale: 1.18, duration: 0.35, stagger: 0.08, ease: "power2.out" },
-        0.08
+        {
+          color: "#9A3F1B",
+          y: -10,
+          scale: 1.2,
+          duration: 0.36,
+          stagger: 0.06,
+          ease: "power2.out",
+        },
+        0.06
       ).to(
         glyphChars,
-        { y: 36, scale: 0.9, opacity: 0, duration: 0.65, stagger: 0.06, ease: "power3.out" },
-        0.75
+        {
+          y: -28,
+          scale: 0.92,
+          opacity: 0,
+          duration: 0.55,
+          stagger: 0.05,
+          ease: "power3.inOut",
+        },
+        0.48
       );
     }
     if (glyphLines?.length) {
       tl.to(
         [glyphLines[0], glyphLines[2]].filter(Boolean),
-        { y: 24, opacity: 0, duration: 0.65, stagger: 0.12, ease: "power2.out" },
-        0.35
+        { y: -16, letterSpacing: "0.42em", opacity: 0, duration: 0.55, stagger: 0.08, ease: "power2.out" },
+        0.24
       );
     }
 
     tl.add(() => {
       sanctuaryRevealedRef.current = true;
       setSanctuaryRevealed(true);
-    }, 0.95);
+    }, 0.82);
 
     if (portalEl) {
-      tl.fromTo(portalEl, { opacity: 0, scale: 1.03 }, { opacity: 1, scale: 1, duration: 1.1, ease: "power3.out" }, 0.95);
-    }
-    if (artEl) {
-      tl.fromTo(artEl, { scale: 1.08 }, { scale: 1.03, duration: 0.72, ease: "power3.out" }, 0.36);
+      tl.fromTo(
+        portalEl,
+        { opacity: 0, clipPath: "circle(0% at 50% 50%)", scale: 1.03 },
+        { opacity: 1, clipPath: "circle(140% at 50% 50%)", scale: 1, duration: 1.15, ease: "power3.out" },
+        0.55
+      );
     }
   }, [completeSanctuaryInstant]);
+
+  const handleResumeTear = useCallback(() => {
+    const link = document.createElement("a");
+    link.href = "/Madhavan_Chandran_Resume.pdf";
+    link.download = "Madhavan_Chandran_Resume.pdf";
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  }, []);
 
   const copyEmail = async () => {
     const email = "madhavan7393@gmail.com";
@@ -568,9 +620,6 @@ export function PaintingHomeClient() {
           curPeekX += (-targetX * 0.32 - curPeekX) * 0.09;
           curPeekRot += (-targetX * 0.085 - curPeekRot) * 0.09;
 
-          if (heroArtRef.current) {
-            gsap.set(heroArtRef.current, { x: curX, y: curY });
-          }
           if (peekTrackRef.current) {
             gsap.set(peekTrackRef.current, { x: curPeekX, rotation: curPeekRot });
           }
@@ -608,24 +657,21 @@ export function PaintingHomeClient() {
     <div
       id="top"
       ref={rootRef}
-      className={`painting-shell font-jakarta selection:bg-[#9A3F1B]/15 selection:text-[#1F1A14] ${
-        sanctuaryRevealed ? "" : "h-[100dvh] overflow-hidden"
-      }`}
+      className={`painting-shell font-jakarta selection:bg-[#9A3F1B]/15 selection:text-[#1F1A14] ${sanctuaryRevealed ? "" : "h-[100dvh] overflow-hidden"
+        }`}
     >
       {/* Fixed Hieroglyph Navigation Bar — appears cleanly once the sandstone plinth explodes into the Sanctuary */}
       <header
         aria-hidden={!sanctuaryRevealed}
-        className={`paint-stage-reveal fixed top-4 left-0 right-0 z-50 px-3 sm:px-6 ${
-          sanctuaryRevealed
-            ? "opacity-100 translate-y-0 pointer-events-none"
-            : "opacity-0 -translate-y-4 pointer-events-none"
-        }`}
+        className={`paint-stage-reveal fixed top-4 left-0 right-0 z-50 px-3 sm:px-6 ${sanctuaryRevealed
+          ? "opacity-100 translate-y-0 pointer-events-none"
+          : "opacity-0 -translate-y-4 pointer-events-none"
+          }`}
       >
         <nav
           aria-label="Primary navigation"
-          className={`max-w-4xl mx-auto flex items-center justify-between gap-2 px-3 sm:px-5 py-2 rounded-full border border-[#D9CEB8] bg-[#FBF8F0]/92 backdrop-blur-md shadow-[0_12px_32px_-18px_rgba(31,26,20,0.22)] ${
-            sanctuaryRevealed ? "pointer-events-auto" : "pointer-events-none"
-          }`}
+          className={`max-w-4xl mx-auto flex items-center justify-between gap-2 px-3 sm:px-5 py-2 rounded-full border border-[#D9CEB8] bg-[#FBF8F0]/92 backdrop-blur-md shadow-[0_12px_32px_-18px_rgba(31,26,20,0.22)] ${sanctuaryRevealed ? "pointer-events-auto" : "pointer-events-none"
+            }`}
         >
           <div className="flex items-center gap-1.5 shrink-0">
             <a
@@ -667,11 +713,21 @@ export function PaintingHomeClient() {
         </nav>
       </header>
 
-      {/* SECTION 1: Rotating Sandstone Plinth & Hieroglyphics -> Playful Sanctuary Iris Reveal */}
+      {/* SECTION 1: Interactive DotField & Hieroglyphics -> Sanctuary Iris Reveal */}
       <section className="relative min-h-[100dvh] flex items-center overflow-hidden">
-        {/* STAGE 1 CURTAIN: Rotating Stone Plinth + Hieroglyphics directly on seamless #F2ECE1 */}
+        {/* STAGE 1 CURTAIN: DotField + Hieroglyphics directly on seamless #F2ECE1 */}
         <div
-          onClick={triggerAwakening}
+          onPointerDown={(e) => {
+            splashPointerDownRef.current = { x: e.clientX, y: e.clientY };
+          }}
+          onClick={(e) => {
+            const start = splashPointerDownRef.current;
+            splashPointerDownRef.current = null;
+            if (start && Math.hypot(e.clientX - start.x, e.clientY - start.y) > 8) {
+              return;
+            }
+            triggerAwakening();
+          }}
           role="button"
           tabIndex={sanctuaryRevealed ? -1 : 0}
           aria-hidden={sanctuaryRevealed}
@@ -681,166 +737,90 @@ export function PaintingHomeClient() {
               triggerAwakening();
             }
           }}
-          aria-label="Click the stone to enter the sanctuary"
-          className={`group paint-stage-reveal absolute inset-0 z-20 flex flex-col items-center justify-center overflow-hidden bg-[#F2ECE1] select-none ${
-            sanctuaryRevealed
-              ? "opacity-0 pointer-events-none"
-              : "opacity-100 cursor-pointer pointer-events-auto"
-          }`}
-        >
-          {/* Hieroglyphic Identity (top center, playful staggered scatter on trigger) */}
-          <div ref={glyphGroupRef} className="relative z-20 px-4 text-center space-y-2.5 sm:space-y-3 mb-2 sm:mb-4">
-            <p
-              data-glyph-line
-              className="font-hieroglyph font-normal text-lg sm:text-xl tracking-[0.3em] text-[#8a5d14]"
-              aria-hidden="true"
-            >
-              {"\u{131F3} \u{1309D} \u{132BD}"}
-            </p>
-            <p
-              data-glyph-line
-              className="font-hieroglyph font-normal text-4xl sm:text-6xl tracking-[0.22em] text-[#1a1815] leading-tight"
-            >
-              {HERO_MAIN_GLYPHS.map((ch, idx) => (
-                <span key={idx} data-glyph-char className="inline-block">
-                  {ch}
-                </span>
-              ))}
-            </p>
-            <p
-              data-glyph-line
-              className="font-hieroglyph font-normal text-xl sm:text-2xl tracking-[0.24em] text-[#564e44] leading-relaxed"
-            >
-              {"\u{13250} \u{133DE} \u{13303} \u{13080} \u{1334B} \u{133DB} \u{132F9}"}
-            </p>
-          </div>
-
-          {/* Center Floating Stone Plinth */}
-          <div className="relative flex items-center justify-center pointer-events-none">
-            <div
-              ref={stoneWrapRef}
-              className="will-change-transform transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-[1.03]"
-            >
-              <SeamlessFrescoVideo
-                videoSrc="/assets/monument/hero_plinth_rot_loop.mp4"
-                posterSrc="/assets/monument/hero_plinth_rot_poster.webp"
-                alt="Rotating ancient carved cream sandstone pedestal fractured with golden kintsugi seams"
-                width={1280}
-                height={720}
-                maskUrl="/assets/monument/hero_plinth_mask.png"
-                className="w-[330px] sm:w-[480px] md:w-[540px] mx-auto select-none pointer-events-none"
-                mediaClassName="object-contain brightness-[1.016]"
-              />
-            </div>
-          </div>
-
-          <span
-            className={`paint-video-fade mt-4 font-mono-tech text-[11px] uppercase tracking-[0.26em] text-[#6B5F50] transition-transform duration-200 group-hover:translate-y-0.5 ${
-              awakening ? "opacity-0" : "opacity-85"
+          aria-label="Click anywhere to enter the portfolio"
+          className={`group paint-stage-reveal absolute inset-0 z-20 flex flex-col items-center justify-center overflow-hidden bg-[#F2ECE1] select-none ${sanctuaryRevealed
+            ? "opacity-0 pointer-events-none"
+            : "opacity-100 cursor-pointer pointer-events-auto"
             }`}
-          >
-            Click the stone
-          </span>
+        >
+          {!sanctuaryRevealed && (
+            <RainGlassBackground
+              src="/assets/painting/hero-fresco.webp"
+              title=""
+              rain={0.85}
+              fogColor="#F2ECE1"
+              interactive
+              wipeOnHover
+              className="absolute inset-0 min-h-full bg-[#F2ECE1] text-[#1F1A14]"
+              contentClassName="min-h-full w-full justify-center items-center px-4"
+            >
+              {/* Hieroglyphic Identity (centered, playful staggered scatter on trigger) */}
+              <div
+                ref={glyphGroupRef}
+                className="relative z-20 px-4 text-center space-y-3 sm:space-y-4 pointer-events-none"
+              >
+                <p
+                  data-glyph-line
+                  className="font-hieroglyph font-normal text-lg sm:text-xl tracking-[0.3em] text-[#8a5d14]"
+                  aria-hidden="true"
+                >
+                  {"\u{131F3} \u{1309D} \u{132BD}"}
+                </p>
+                <p
+                  data-glyph-line
+                  className="font-hieroglyph font-normal text-4xl sm:text-6xl tracking-[0.22em] text-[#1a1815] leading-tight"
+                >
+                  {HERO_MAIN_GLYPHS.map((ch, idx) => (
+                    <span key={idx} data-glyph-char className="inline-block">
+                      {ch}
+                    </span>
+                  ))}
+                </p>
+                <p
+                  data-glyph-line
+                  className="font-hieroglyph font-normal text-xl sm:text-2xl tracking-[0.24em] text-[#564e44] leading-relaxed"
+                >
+                  {"\u{13250} \u{133DE} \u{13303} \u{13080} \u{1334B} \u{133DB} \u{132F9}"}
+                </p>
+                <p
+                  data-glyph-line
+                  className="pt-4 font-mono-tech text-[11px] uppercase tracking-[0.24em] text-[#6B5F50] opacity-85 transition-transform duration-200 group-hover:translate-y-0.5"
+                >
+                  Click to open
+                </p>
+              </div>
+            </RainGlassBackground>
+          )}
         </div>
 
-        {/* STAGE 2: Symmetrical Temple Pillars + Centered Editorial Hero */}
+        {/* STAGE 2: Symmetrical Temple Pillars Fresco + MarkerText Editorial Hero */}
         <div
           ref={sanctuaryStageRef}
-          onMouseMove={(e) => {
-            if (!heroArtRef.current || window.innerWidth < 900) return;
-            const rect = e.currentTarget.getBoundingClientRect();
-            const nx = (e.clientX - rect.left) / rect.width - 0.5;
-            const ny = (e.clientY - rect.top) / rect.height - 0.5;
-            heroArtRef.current.style.transform = `scale(1.03) translate3d(${(-nx * 14).toFixed(1)}px, ${(-ny * 10).toFixed(1)}px, 0)`;
-          }}
-          onMouseLeave={() => {
-            if (heroArtRef.current) {
-              heroArtRef.current.style.transform = "scale(1.03) translate3d(0px, 0px, 0)";
-            }
-          }}
           aria-hidden={!sanctuaryRevealed}
-          className={`relative z-30 w-full min-h-[100dvh] pt-28 pb-14 md:pt-36 md:pb-12 flex items-center bg-[#F2ECE1] will-change-[clip-path,opacity] ${
-            sanctuaryRevealed
-              ? "opacity-100 pointer-events-auto"
-              : "opacity-0 pointer-events-none"
-          }`}
+          className={`relative z-30 w-full min-h-[100dvh] pt-28 pb-14 md:pt-36 md:pb-12 flex items-center bg-[#F2ECE1] will-change-[clip-path,opacity] ${sanctuaryRevealed
+            ? "opacity-100 pointer-events-auto"
+            : "opacity-0 pointer-events-none"
+            }`}
         >
-          {/* Desktop Symmetrical Sanctuary Mural (>= 900px: Columns framing left & right, sunlit center opening) */}
+          {/* Desktop Symmetrical Sanctuary Mural (>= 900px) */}
           <div
             data-hero-beat="art"
             className="hidden min-[900px]:block absolute inset-0 pointer-events-none select-none overflow-hidden"
             aria-hidden="true"
           >
-            <div
-              ref={heroArtRef}
-              className="w-full h-full scale-[1.03] origin-center will-change-transform relative transition-transform duration-500 ease-out"
-            >
-              <img
-                src="/assets/painting/hero-fresco.webp"
-                alt=""
-                width={2752}
-                height={1536}
-                className="w-full h-full object-cover object-center"
-              />
-              {/* Ambient warm glow pulsing gently over top-center Aten disk */}
-              <div
-                className="paint-sun-aura pointer-events-none absolute -top-10 left-1/2 -translate-x-1/2 w-64 h-64 rounded-full blur-2xl"
-                style={{
-                  background:
-                    "radial-gradient(circle, rgba(226,184,87,0.3) 0%, rgba(196,154,58,0.12) 48%, transparent 72%)",
-                }}
-              />
-            </div>
-            {/* Soft bottom plaster horizon melt into #F2ECE1 */}
+            <img
+              src="/assets/painting/hero-fresco.webp"
+              alt=""
+              width={2752}
+              height={1536}
+              className="w-full h-full object-cover object-center"
+            />
             <div
               className="absolute inset-x-0 bottom-0 h-28"
               style={{
                 background: "linear-gradient(180deg, rgba(242,236,225,0) 0%, rgba(242,236,225,0.96) 100%)",
               }}
             />
-          </div>
-
-          {/* Living Fresco Atmosphere: Top-Center Sunburst Rays + Drifting Gold Dust Motes */}
-          <div className="absolute inset-0 pointer-events-none select-none overflow-hidden" aria-hidden="true">
-            <div className="absolute -top-[450px] left-1/2 -translate-x-1/2 w-[900px] h-[900px] opacity-35">
-              <div
-                className="hero-sunburst-rays w-full h-full"
-                style={{
-                  background:
-                    "repeating-conic-gradient(from 0deg, rgba(226,184,87,0.18) 0deg 6deg, transparent 6deg 18deg)",
-                  maskImage: "radial-gradient(circle at center, rgba(0,0,0,0.85) 0%, transparent 62%)",
-                  WebkitMaskImage: "radial-gradient(circle at center, rgba(0,0,0,0.85) 0%, transparent 62%)",
-                }}
-              />
-            </div>
-            {[
-              { left: "34%", top: "78%", size: 3, dur: "8.5s", delay: "0s" },
-              { left: "41%", top: "84%", size: 4, dur: "10.2s", delay: "1.4s" },
-              { left: "48%", top: "72%", size: 2.5, dur: "7.8s", delay: "0.7s" },
-              { left: "53%", top: "86%", size: 3.5, dur: "9.4s", delay: "2.1s" },
-              { left: "59%", top: "75%", size: 3, dur: "8.8s", delay: "0.3s" },
-              { left: "64%", top: "82%", size: 4, dur: "11s", delay: "1.9s" },
-              { left: "38%", top: "64%", size: 2.5, dur: "9.1s", delay: "3.2s" },
-              { left: "46%", top: "58%", size: 3, dur: "7.5s", delay: "2.6s" },
-              { left: "56%", top: "62%", size: 3.5, dur: "10.5s", delay: "0.9s" },
-              { left: "62%", top: "55%", size: 2.5, dur: "8.2s", delay: "3.8s" },
-              { left: "44%", top: "90%", size: 3, dur: "9.8s", delay: "1.1s" },
-              { left: "52%", top: "48%", size: 2.5, dur: "7.9s", delay: "4.1s" },
-            ].map((mote, i) => (
-              <span
-                key={i}
-                className="hero-dust-mote absolute rounded-full bg-[#D4A340]"
-                style={{
-                  left: mote.left,
-                  top: mote.top,
-                  width: `${mote.size}px`,
-                  height: `${mote.size}px`,
-                  boxShadow: "0 0 8px rgba(212,163,64,0.65)",
-                  animationDuration: mote.dur,
-                  animationDelay: mote.delay,
-                }}
-              />
-            ))}
           </div>
 
           {/* Tablet Symmetrical Sanctuary Mural (768px - 899px) */}
@@ -864,50 +844,7 @@ export function PaintingHomeClient() {
             />
           </div>
 
-          {/* Living Fresco Atmosphere: Top-Center Sunburst Rays + Drifting Gold Dust Motes */}
-          <div className="absolute inset-0 pointer-events-none select-none overflow-hidden" aria-hidden="true">
-            <div className="absolute -top-[450px] left-1/2 -translate-x-1/2 w-[900px] h-[900px] opacity-35">
-              <div
-                className="hero-sunburst-rays w-full h-full"
-                style={{
-                  background:
-                    "repeating-conic-gradient(from 0deg, rgba(226,184,87,0.18) 0deg 6deg, transparent 6deg 18deg)",
-                  maskImage: "radial-gradient(circle at center, rgba(0,0,0,0.85) 0%, transparent 62%)",
-                  WebkitMaskImage: "radial-gradient(circle at center, rgba(0,0,0,0.85) 0%, transparent 62%)",
-                }}
-              />
-            </div>
-            {[
-              { left: "34%", top: "78%", size: 3, dur: "8.5s", delay: "0s" },
-              { left: "41%", top: "84%", size: 4, dur: "10.2s", delay: "1.4s" },
-              { left: "48%", top: "72%", size: 2.5, dur: "7.8s", delay: "0.7s" },
-              { left: "53%", top: "86%", size: 3.5, dur: "9.4s", delay: "2.1s" },
-              { left: "59%", top: "75%", size: 3, dur: "8.8s", delay: "0.3s" },
-              { left: "64%", top: "82%", size: 4, dur: "11s", delay: "1.9s" },
-              { left: "38%", top: "64%", size: 2.5, dur: "9.1s", delay: "3.2s" },
-              { left: "46%", top: "58%", size: 3, dur: "7.5s", delay: "2.6s" },
-              { left: "56%", top: "62%", size: 3.5, dur: "10.5s", delay: "0.9s" },
-              { left: "62%", top: "55%", size: 2.5, dur: "8.2s", delay: "3.8s" },
-              { left: "44%", top: "90%", size: 3, dur: "9.8s", delay: "1.1s" },
-              { left: "52%", top: "48%", size: 2.5, dur: "7.9s", delay: "4.1s" },
-            ].map((mote, i) => (
-              <span
-                key={i}
-                className="hero-dust-mote absolute rounded-full bg-[#D4A340]"
-                style={{
-                  left: mote.left,
-                  top: mote.top,
-                  width: `${mote.size}px`,
-                  height: `${mote.size}px`,
-                  boxShadow: "0 0 8px rgba(212,163,64,0.65)",
-                  animationDuration: mote.dur,
-                  animationDelay: mote.delay,
-                }}
-              />
-            ))}
-          </div>
-
-          {/* Mobile Symmetrical Sanctuary Mural Background (< 768px) */}
+          {/* Mobile Symmetrical Sanctuary Mural (< 768px) */}
           <div
             data-hero-beat="art"
             className="md:hidden absolute inset-0 pointer-events-none select-none overflow-hidden"
@@ -928,67 +865,81 @@ export function PaintingHomeClient() {
             />
           </div>
 
-          {/* Living Fresco Atmosphere: Top-Center Sunburst Rays + Drifting Gold Dust Motes */}
-          <div className="absolute inset-0 pointer-events-none select-none overflow-hidden" aria-hidden="true">
-            <div className="absolute -top-[450px] left-1/2 -translate-x-1/2 w-[900px] h-[900px] opacity-35">
+          <div className="relative z-10 w-full max-w-6xl mx-auto px-5 sm:px-8">
+            <div className="max-w-4xl mx-auto text-center space-y-6">
+              <div data-hero-beat="headline">
+                <h1 className="font-marcellus flex flex-col items-center gap-1.5 sm:gap-2 text-[2.25rem] sm:text-[3.1rem] lg:text-[3.4rem] leading-[1.08] tracking-[-0.025em] text-[#1F1A14] text-center">
+                  <span className="block">I&apos;m Madhavan,</span>
+                  <span className="flex justify-center w-full text-[#9A3F1B]">
+                    <DynamicText
+                      mode="morph"
+                      words={[
+                        "Data-Driven Designer",
+                        "Design Engineer",
+                        "Senior UX Designer",
+                      ]}
+                      interval={2400}
+                      className="!font-marcellus !text-[2.35rem] sm:!text-[3.5rem] lg:!text-[4.15rem] !leading-[1.04] !tracking-[-0.025em] !text-[#9A3F1B] text-center"
+                    />
+                  </span>
+                  <span className="block">crafting experiences.</span>
+                </h1>
+              </div>
+
+              <div data-hero-beat="cta">
+                <GlitchText
+                  as="p"
+                  text="7 years of shipping products across Therapy Management, E-Learning, POS, AI Products and government products—bridging business strategy with user-centric research to drive impactful solutions."
+                  trigger="idle"
+                  intensity="subtle"
+                  accent="#1E3A5F"
+                  className="font-jakarta text-base sm:text-[1.15rem] leading-[1.65] !text-[#453D32] max-w-[54ch] mx-auto text-center block"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Active Sun Atmosphere Layer: Darker Sunburst Rays + Faster Darker Gold Dust */}
+          <div className="absolute inset-0 pointer-events-none select-none overflow-hidden z-[5]" aria-hidden="true">
+            <div className="absolute -top-[450px] left-1/2 -translate-x-1/2 w-[900px] h-[900px] opacity-65">
               <div
                 className="hero-sunburst-rays w-full h-full"
                 style={{
                   background:
-                    "repeating-conic-gradient(from 0deg, rgba(226,184,87,0.18) 0deg 6deg, transparent 6deg 18deg)",
-                  maskImage: "radial-gradient(circle at center, rgba(0,0,0,0.85) 0%, transparent 62%)",
-                  WebkitMaskImage: "radial-gradient(circle at center, rgba(0,0,0,0.85) 0%, transparent 62%)",
+                    "repeating-conic-gradient(from 0deg, rgba(168,118,32,0.26) 0deg 6deg, transparent 6deg 18deg)",
+                  maskImage: "radial-gradient(circle at center, rgba(0,0,0,0.9) 0%, transparent 64%)",
+                  WebkitMaskImage: "radial-gradient(circle at center, rgba(0,0,0,0.9) 0%, transparent 64%)",
                 }}
               />
             </div>
             {[
-              { left: "34%", top: "78%", size: 3, dur: "8.5s", delay: "0s" },
-              { left: "41%", top: "84%", size: 4, dur: "10.2s", delay: "1.4s" },
-              { left: "48%", top: "72%", size: 2.5, dur: "7.8s", delay: "0.7s" },
-              { left: "53%", top: "86%", size: 3.5, dur: "9.4s", delay: "2.1s" },
-              { left: "59%", top: "75%", size: 3, dur: "8.8s", delay: "0.3s" },
-              { left: "64%", top: "82%", size: 4, dur: "11s", delay: "1.9s" },
-              { left: "38%", top: "64%", size: 2.5, dur: "9.1s", delay: "3.2s" },
-              { left: "46%", top: "58%", size: 3, dur: "7.5s", delay: "2.6s" },
-              { left: "56%", top: "62%", size: 3.5, dur: "10.5s", delay: "0.9s" },
-              { left: "62%", top: "55%", size: 2.5, dur: "8.2s", delay: "3.8s" },
-              { left: "44%", top: "90%", size: 3, dur: "9.8s", delay: "1.1s" },
-              { left: "52%", top: "48%", size: 2.5, dur: "7.9s", delay: "4.1s" },
+              { left: "34%", top: "78%", size: 4, dur: "3.8s", delay: "0s" },
+              { left: "41%", top: "84%", size: 5, dur: "4.6s", delay: "0.6s" },
+              { left: "48%", top: "72%", size: 3.5, dur: "3.4s", delay: "0.3s" },
+              { left: "53%", top: "86%", size: 4.5, dur: "4.2s", delay: "1.0s" },
+              { left: "59%", top: "75%", size: 4, dur: "3.9s", delay: "0.2s" },
+              { left: "64%", top: "82%", size: 5, dur: "4.8s", delay: "0.8s" },
+              { left: "38%", top: "64%", size: 3.5, dur: "4.1s", delay: "1.4s" },
+              { left: "46%", top: "58%", size: 4, dur: "3.5s", delay: "1.1s" },
+              { left: "56%", top: "62%", size: 4.5, dur: "4.5s", delay: "0.4s" },
+              { left: "62%", top: "55%", size: 3.5, dur: "3.7s", delay: "1.6s" },
+              { left: "44%", top: "90%", size: 4, dur: "4.3s", delay: "0.5s" },
+              { left: "52%", top: "48%", size: 3.5, dur: "3.6s", delay: "1.8s" },
             ].map((mote, i) => (
               <span
                 key={i}
-                className="hero-dust-mote absolute rounded-full bg-[#D4A340]"
+                className="hero-dust-mote absolute rounded-full bg-[#8A5D14]"
                 style={{
                   left: mote.left,
                   top: mote.top,
                   width: `${mote.size}px`,
                   height: `${mote.size}px`,
-                  boxShadow: "0 0 8px rgba(212,163,64,0.65)",
+                  boxShadow: "0 0 10px rgba(138,93,20,0.65)",
                   animationDuration: mote.dur,
                   animationDelay: mote.delay,
                 }}
               />
             ))}
-          </div>
-
-          <div className="relative z-10 w-full max-w-6xl mx-auto px-5 sm:px-8">
-            <div className="max-w-xl lg:max-w-[630px] mx-auto text-center space-y-6">
-              <div data-hero-beat="headline">
-                <h1 className="font-marcellus text-[clamp(2.6rem,5.2vw,4.35rem)] leading-[1.09] tracking-[-0.025em] text-[#1F1A14] text-balance">
-                  I&apos;m Madhavan, a data-driven product designer{" "}
-                  <span data-hero-beat="headline-accent" className="inline-block text-[#9A3F1B]">
-                    crafting experiences.
-                  </span>
-                </h1>
-              </div>
-
-              <div data-hero-beat="cta">
-                <p className="text-base sm:text-[1.15rem] leading-[1.65] text-[#453D32] max-w-[54ch] mx-auto">
-                  7 years of shipping products across Therapy Management, E-Learning, POS, AI Products and government—bridging
-                  business strategy with user-centric research to drive impactful solutions.
-                </p>
-              </div>
-            </div>
           </div>
         </div>
       </section>
@@ -1015,26 +966,12 @@ export function PaintingHomeClient() {
           data-peek={peekActive ? "active" : "idle"}
         >
           <div data-scroll-item className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14 sm:mb-18">
-            <div className="flex items-end gap-4">
-              <h2
-                data-ink-reveal
-                className="font-marcellus text-[clamp(2rem,3.4vw,2.75rem)] leading-[1.1] tracking-[-0.02em] text-[#1F1A14]"
-              >
-                Work.
-              </h2>
-              <img
-                src="/assets/painting/ornament-lotus-bouquet.webp"
-                alt=""
-                width={652}
-                height={800}
-                aria-hidden="true"
-                className="w-9 sm:w-10 h-auto -mb-1 select-none"
-              />
-            </div>
-
-            <p className="text-sm sm:text-base text-[#5C5245] max-w-md">
-              Five shipped engagements across state agricultural infrastructure, EdTech retention, and large-scale POS commerce systems.
-            </p>
+            <h2
+              data-ink-reveal
+              className="font-marcellus text-[clamp(2rem,3.4vw,2.75rem)] leading-[1.1] tracking-[-0.02em] text-[#1F1A14]"
+            >
+              Work.
+            </h2>
           </div>
 
           {/* Featured Card 01 with Peeking Scribe perched directly on top-right card rim */}
@@ -1182,81 +1119,64 @@ export function PaintingHomeClient() {
         <div className="h-px flex-1 bg-[#D9CEB8]" />
       </div>
 
-      {/* SECTION 3: About Me + Skills & Egyptian Builder Mascot */}
-      <section id="about" data-scroll-group className="py-20 sm:py-28 px-5 sm:px-8 border-b border-[#D9CEB8]">
-        <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] gap-12 lg:gap-16 items-center">
-          <div data-scroll-item className="space-y-7">
-            <div className="flex items-center gap-4">
-              <h2
-                data-ink-reveal
-                className="font-marcellus text-[clamp(2rem,3.4vw,2.75rem)] leading-[1.1] tracking-[-0.02em] text-[#1F1A14]"
-              >
-                About Me.
-              </h2>
-              <img
-                src="/assets/painting/ornament-papyrus.webp"
-                alt=""
-                width={478}
-                height={800}
-                aria-hidden="true"
-                className="w-8 sm:w-9 h-auto select-none"
-              />
-            </div>
-
-            <div className="space-y-4 text-base sm:text-[1.0625rem] leading-[1.7] text-[#352E25]">
-              <p>
-                I’m a designer who’s genuinely fascinated by human psychology and the puzzle of building complex
-                systems. I’m not one to just &apos;move pixels&apos;—I’d much rather dig into the research to make
-                sure we’re tackling the right problems from the start. Whether I’m untangling a complex legacy workflow
-                or architecting something brand new in the AI space, I love teaming up with engineers and PMs to turn
-                a messy shared vision into a polished, user-tested reality that actually works for people.
-              </p>
-              <p>
-                For 7 years, I have developed a diverse portfolio of digital products, from Therapy Management, E-learning,
-                point of sale solutions to specialized projects in land acquisition, AI, and government services.
-              </p>
-            </div>
-
-            <div className="space-y-3 pt-2">
-              <div className="flex items-center gap-3">
-                <h3 className="font-marcellus text-lg text-[#1F1A14]">Skills.</h3>
+      {/* SECTION 3: About Me + Dropping Senior Product Designer Skills (ShapeHero) & Resume Printer */}
+      <div id="about" data-scroll-group className="relative overflow-hidden border-b border-[#D9CEB8]">
+        <ShapeHero
+          shapes={SENIOR_DESIGNER_SHAPES}
+          fill={0.22}
+          className="min-h-0 pt-20 pb-[300px] sm:pt-28 sm:pb-[300px] px-5 sm:px-8 !bg-[#F2ECE1] items-stretch justify-start"
+        >
+          <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] gap-12 lg:gap-16 items-center">
+            <div data-scroll-item className="space-y-7">
+              <div className="flex items-center gap-4">
+                <h2
+                  data-ink-reveal
+                  className="font-marcellus text-[clamp(2rem,3.4vw,2.75rem)] leading-[1.1] tracking-[-0.02em] text-[#1F1A14]"
+                >
+                  About Me.
+                </h2>
                 <img
-                  src="/assets/painting/ornament-amphora.webp"
+                  src="/assets/painting/ornament-papyrus.webp"
                   alt=""
-                  width={660}
-                  height={546}
+                  width={478}
+                  height={800}
                   aria-hidden="true"
-                  className="w-10 h-auto select-none"
+                  className="w-8 sm:w-9 h-auto select-none"
                 />
               </div>
-              <div className="flex flex-wrap gap-2">
-                {SKILLS.map((skill) => (
-                  <span
-                    key={skill}
-                    className="px-3.5 py-1.5 rounded-full border border-[#D9CEB8] bg-[#FBF8F0] text-xs sm:text-sm font-medium text-[#1E3A5F]"
-                  >
-                    {skill}
-                  </span>
-                ))}
+
+              <div className="space-y-4 text-base sm:text-[1.0625rem] leading-[1.7] text-[#352E25]">
+                <p>
+                  I’m a designer who’s genuinely fascinated by human psychology and the puzzle of building complex
+                  systems. I’m not one to just &apos;move pixels&apos;—I’d much rather dig into the research to make
+                  sure we’re tackling the right problems from the start. Whether I’m untangling a complex legacy workflow
+                  or architecting something brand new in the AI space, I love teaming up with engineers and PMs to turn
+                  a messy shared vision into a polished, user-tested reality that actually works for people.
+                </p>
+                <p>
+                  For 7 years, I have developed a diverse portfolio of digital products, from Therapy Management, E-learning,
+                  point of sale solutions to specialized projects in land acquisition, AI, and government services.
+                </p>
+              </div>
+            </div>
+
+            {/* Right: Madhavan Portrait inside the Twin-Pillar Alcove Frame */}
+            <div data-scroll-item className="pointer-events-auto flex justify-center lg:justify-end">
+              <div className="w-full max-w-[330px] sm:max-w-[356px]">
+                <TwinPillarAlcove className="w-full">
+                  <img
+                    src="/assets/painting/madhavan-profile.webp"
+                    alt="Portrait of Madhavan Chandran framed inside a carved Egyptian limestone sanctuary arch"
+                    width={1025}
+                    height={1534}
+                    className="block w-full aspect-[864/1112] object-cover object-top"
+                  />
+                </TwinPillarAlcove>
               </div>
             </div>
           </div>
-
-          {/* Right: Animated Builder Loop holding Giant Cubit Ruler & Mechanic Wrench */}
-          <div data-scroll-item className="paint-builder-stage relative flex flex-col items-center justify-center">
-            <SeamlessFrescoVideo
-              videoSrc="/assets/painting/builder-loop.mp4"
-              posterSrc="/assets/painting/builder-fresco.webp"
-              alt="Egyptian builder inspecting a carved wireframe tablet while adjusting his measuring rod and wrench"
-              width={892}
-              height={1316}
-              feathered
-              className="w-full max-w-[390px]"
-              mediaClassName="object-contain brightness-[1.01]"
-            />
-          </div>
-        </div>
-      </section>
+        </ShapeHero>
+      </div>
 
       {/* SECTION 4: FAQ — How I work + Laptop Scribe */}
       <section id="faq" data-scroll-group className="py-24 sm:py-32 px-5 sm:px-8 border-b border-[#D9CEB8]">
@@ -1285,7 +1205,7 @@ export function PaintingHomeClient() {
               </p>
             </div>
 
-            <div className="relative flex justify-center pt-2">
+            <div className="hidden lg:flex relative justify-center pt-2">
               {/* Screen aura brightens cleanly when AI question is expanded (GPU opacity/scale only) */}
               <div
                 data-active={isAiFaqOpen ? "true" : "false"}
@@ -1371,77 +1291,87 @@ export function PaintingHomeClient() {
         </div>
       </section>
 
-      {/* SECTION 5: Split Footer — Left Plinth & CTA + Right Portrait in Twin-Pillar Sanctuary Frame */}
-      <footer id="contact" data-scroll-group className="pt-16 pb-28 sm:pt-20 sm:pb-36 px-5 sm:px-8">
-        <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] gap-12 lg:gap-16 items-center">
-          {/* Left Column: Small Seamless Plinth + Left-Aligned Closing Message & CTAs */}
-          <div data-scroll-item className="flex flex-col items-start text-left">
-            <SeamlessFrescoVideo
-              videoSrc="/assets/monument/hero_plinth_rot_loop.mp4"
-              posterSrc="/assets/monument/hero_plinth_rot_poster.webp"
-              alt="Rotating ancient carved cream sandstone pedestal fractured with golden kintsugi seams"
-              width={1280}
-              height={720}
-              maskUrl="/assets/monument/hero_plinth_mask.png"
-              className="w-[260px] sm:w-[320px] -ml-4 sm:-ml-6 select-none pointer-events-none"
-              mediaClassName="object-contain brightness-[1.016]"
-            />
+      {/* SECTION 5: Centered Footer — CausticsBackground + Stone + InkBackground + Download Resume Modal */}
+      <footer id="contact" data-scroll-group>
+        <CausticsBackground
+          title=""
+          interactive
+          waterColor="#EAE2CF"
+          lightColor="#FFFDF8"
+          className="min-h-0 bg-[#F2ECE1]"
+          contentClassName="min-h-0 pt-12 pb-16 sm:pt-14 sm:pb-20 px-5 sm:px-8 items-stretch text-left"
+        >
+          <div className="w-full max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-[minmax(0,1.02fr)_minmax(0,0.98fr)] gap-12 lg:gap-16 items-center">
+            {/* Left Column: Small Seamless Plinth + Left-Aligned Closing Message & CTAs */}
+            <div data-scroll-item className="flex flex-col items-center text-center md:items-start md:text-left">
+              <SeamlessFrescoVideo
+                videoSrc="/assets/monument/hero_plinth_rot_loop.mp4"
+                posterSrc="/assets/monument/hero_plinth_rot_poster.webp"
+                alt="Rotating ancient carved cream sandstone pedestal fractured with golden kintsugi seams"
+                width={1280}
+                height={720}
+                maskUrl="/assets/monument/hero_plinth_mask.png"
+                className="w-[260px] sm:w-[300px] md:w-[360px] mx-auto md:mx-0 md:-ml-12 select-none pointer-events-none"
+                mediaClassName="object-contain brightness-[1.016]"
+              />
 
-            <div className="mt-3 max-w-xl space-y-3">
-              <div className="flex items-center gap-3.5">
-                <h2 className="font-marcellus text-[clamp(2rem,3.7vw,3rem)] leading-[1.08] tracking-[-0.02em] text-[#1F1A14]">
-                  Thanks for dropping by!
-                </h2>
-                <img
-                  src="/assets/painting/ornament-ankh.webp"
-                  alt=""
-                  width={460}
-                  height={800}
-                  aria-hidden="true"
-                  className="w-7 sm:w-8 h-auto shrink-0 select-none"
-                />
-              </div>
-              <p className="text-sm sm:text-base text-[#5C5245] leading-relaxed max-w-md">
-                Drop me a message if you are interested in having a conversation.
-              </p>
+              <div className="mt-3 max-w-xl space-y-3">
+                <div className="flex items-center gap-3.5">
+                  <h2 className="font-marcellus text-[clamp(2rem,3.7vw,3rem)] leading-[1.08] tracking-[-0.02em] text-[#1F1A14]">
+                    Thanks for dropping by!
+                  </h2>
+                  <img
+                    src="/assets/painting/ornament-ankh.webp"
+                    alt=""
+                    width={460}
+                    height={800}
+                    aria-hidden="true"
+                    className="w-7 sm:w-8 h-auto shrink-0 select-none"
+                  />
+                </div>
+                <p className="text-sm sm:text-base text-[#5C5245] leading-relaxed sm:whitespace-nowrap">
+                  Drop me a message if you are interested in having a conversation.
+                </p>
 
-              <div className="pt-3 flex flex-wrap items-center justify-start gap-3.5">
-                <a
-                  href="https://calendly.com/madhavan7393/15-minute-google-meet"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="paint-focus paint-btn min-h-[46px] px-6 inline-flex items-center gap-2 rounded-full bg-[#9A3F1B] text-[#FBF8F0] hover:bg-[#823415] text-sm font-semibold shadow-sm whitespace-nowrap"
-                >
-                  <Calendar className="w-4 h-4" aria-hidden="true" />
-                  <span>Schedule Call</span>
-                </a>
+                <div className="pt-3 flex flex-wrap items-center justify-center md:justify-start gap-3.5">
+                  <a
+                    href="https://calendly.com/madhavan7393/15-minute-google-meet"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-shadow="box"
+                    className="paint-focus paint-btn min-h-[46px] px-6 inline-flex items-center gap-2 rounded-full bg-[#9A3F1B] text-[#FBF8F0] hover:bg-[#823415] text-sm font-semibold shadow-sm whitespace-nowrap"
+                  >
+                    <Calendar className="w-4 h-4" aria-hidden="true" />
+                    <span>Schedule Call</span>
+                  </a>
 
-                <button
-                  type="button"
-                  onClick={copyEmail}
-                  aria-label="Copy madhavan7393@gmail.com to clipboard"
-                  className={`paint-focus paint-btn min-h-[46px] min-w-[235px] px-5 inline-flex items-center justify-center gap-2 rounded-full border text-sm font-semibold whitespace-nowrap cursor-pointer ${
-                    copiedEmail
+                  <button
+                    type="button"
+                    onClick={copyEmail}
+                    data-shadow="box"
+                    aria-label="Copy madhavan7393@gmail.com to clipboard"
+                    className={`paint-focus paint-btn min-h-[46px] min-w-[235px] px-5 inline-flex items-center justify-center gap-2 rounded-full border text-sm font-semibold whitespace-nowrap cursor-pointer ${copiedEmail
                       ? "border-[#1E3A5F] bg-[#1E3A5F] text-[#FBF8F0]"
                       : "border-[#C8B99B] bg-[#FBF8F0] text-[#1F1A14] hover:bg-[#EAE2CF]"
-                  }`}
-                >
-                  {copiedEmail ? (
-                    <>
-                      <Check className="w-4 h-4 shrink-0" aria-hidden="true" />
-                      <span>Email copied!</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="w-4 h-4 shrink-0 text-[#5C5245]" aria-hidden="true" />
-                      <span>madhavan7393@gmail.com</span>
-                    </>
-                  )}
-                </button>
+                      }`}
+                  >
+                    {copiedEmail ? (
+                      <>
+                        <Check className="w-4 h-4 shrink-0" aria-hidden="true" />
+                        <span>Email copied!</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-4 h-4 shrink-0 text-[#5C5245]" aria-hidden="true" />
+                        <span>madhavan7393@gmail.com</span>
+                      </>
+                    )}
+                  </button>
+                </div>
               </div>
 
               {/* Black Social Brand Marks (Behance, Medium, LinkedIn) */}
-              <div className="pt-5 flex flex-wrap items-center gap-6 text-[#1F1A14]">
+              <div className="pt-6 flex flex-wrap items-center justify-center gap-6 text-[#1F1A14]">
                 <a
                   href="https://www.behance.net/madhavan7393"
                   target="_blank"
@@ -1486,34 +1416,81 @@ export function PaintingHomeClient() {
               </div>
 
               <div className="pt-3 space-y-1.5 text-xs sm:text-[13px] text-[#5C5245]">
-                <p>Designed, Debated &amp; Built with AI in Google Antigravity</p>
-                <p>
-                  <a
-                    href="https://test.madhvan.site"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="underline underline-offset-4 hover:text-[#1F1A14] transition"
+                <div className="pt-3 space-y-1.5 text-xs sm:text-[13px] text-[#5C5245]">
+                  <p>Designed, Debated &amp; Built with AI in Google Antigravity</p>
+                </div>
+
+                {/* Micro-Tile White Card for GitHub Contributions */}
+                <div className="w-full max-w-[500px] mt-4 rounded-2xl border border-[#D9CEB8] bg-white/95 p-3 shadow-sm space-y-2 text-left">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="font-mono-tech text-[11px] text-[#5C5245]">
+                      <span className="font-semibold text-[#1F1A14]">
+                        {(githubActivity.data?.reduce((a, b) => a + b, 0) ?? 0).toLocaleString()}
+                      </span>{" "}
+                      contributions in the last year
+                    </p>
+                    <div className="flex items-center gap-1 font-mono-tech text-[10px] text-[#5C5245]">
+                      <span>Less</span>
+                      {["#EAE2CF", "#9BE9A8", "#40C463", "#30A14E", "#216E39"].map((c) => (
+                        <span
+                          key={c}
+                          className="w-2 h-2 rounded-[2px]"
+                          style={{ backgroundColor: c }}
+                        />
+                      ))}
+                      <span>More</span>
+                    </div>
+                  </div>
+
+                  <div
+                    className="grid gap-[2px] w-full overflow-x-auto pb-0.5"
+                    style={{
+                      gridTemplateRows: "repeat(7, 7px)",
+                      gridAutoFlow: "column",
+                      gridAutoColumns: "7px",
+                    }}
+                    aria-label="GitHub contribution activity grid"
                   >
-                    Old Portfolio
-                  </a>
-                </p>
+                    {(githubActivity.data ?? Array.from({ length: 371 }, () => 0)).map((count, idx) => {
+                      const color =
+                        count === 0
+                          ? "#EAE2CF"
+                          : count <= 2
+                            ? "#9BE9A8"
+                            : count <= 5
+                              ? "#40C463"
+                              : count <= 10
+                                ? "#30A14E"
+                                : "#216E39";
+                      return (
+                        <div
+                          key={idx}
+                          title={`${count} contribution${count === 1 ? "" : "s"}`}
+                          className="aspect-square w-full rounded-[2px] transition-transform duration-150 hover:scale-125"
+                          style={{ backgroundColor: color }}
+                        />
+                      );
+                    })}
+                  </div>
+                </div>
               </div>
             </div>
-          </div>
 
-          {/* Right Column: Madhavan Portrait inside the same Twin-Pillar Alcove Frame */}
-          <div data-scroll-item className="flex justify-center md:justify-end">
-            <TwinPillarAlcove className="w-full max-w-[330px] sm:max-w-[356px]">
-              <img
-                src="/assets/painting/madhavan-profile.webp"
-                alt="Portrait of Madhavan Chandran framed inside a carved Egyptian limestone sanctuary arch"
-                width={1025}
-                height={1534}
-                className="block w-full aspect-[864/1112] object-cover object-top"
+            {/* Right Column: Bigger Interactive ReceiptPrinter aligned to bottom of GitHub widget */}
+            <div data-scroll-item className="flex justify-center md:justify-end md:self-end">
+              <ReceiptPrinter
+                merchant="Resume"
+                previewImage="/assets/painting/madhavan-resume-preview.png"
+                previewAlt="Madhavan Chandran Resume"
+                printLabel="Print Resume"
+                tornLabel="Print Resume Again"
+                printSpeed={1}
+                onTear={handleResumeTear}
+                className="w-[330px] sm:w-[370px] h-[35rem]"
               />
-            </TwinPillarAlcove>
+            </div>
           </div>
-        </div>
+        </CausticsBackground>
       </footer>
 
       <style jsx global>{`
