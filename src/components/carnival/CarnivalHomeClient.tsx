@@ -1,0 +1,179 @@
+"use client";
+
+import React, { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import Snowfall from "react-snowfall";
+import { Volume2, VolumeX } from "lucide-react";
+import { CarnivalGate } from "@/components/carnival/CarnivalGate";
+import { CarnivalHero } from "@/components/carnival/CarnivalHero";
+import { CarnivalBooths } from "@/components/carnival/CarnivalBooths";
+import { SpiralCoasterDivider } from "@/components/carnival/SpiralCoasterDivider";
+import { CarnivalAbout, CarnivalFaq } from "@/components/carnival/CarnivalAbout";
+import { CarnivalFooter } from "@/components/carnival/CarnivalFooter";
+
+const TARGET_VOLUME = 0.34;
+
+const GHOST_PURE_WHITE_STYLE = {
+  "--c-ink": "#FFFFFF",
+  "--c-body": "#E4E4E7",
+  "--c-muted": "#A1A1AA",
+  "--c-accent": "#FF2E26",
+  "--c-btn": "#DC2626",
+  "--c-border": "#3B1E1E",
+} as React.CSSProperties;
+
+export function CarnivalHomeClient() {
+  const router = useRouter();
+  const [entered, setEntered] = useState(false);
+  const [playGateVideo, setPlayGateVideo] = useState(false);
+  const [soundPlaying, setSoundPlaying] = useState(false);
+  const audioRef = useRef<HTMLAudioElement>(null);
+  const fadeTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    // Only bypass the intro gate when navigating back to a specific section hash (e.g. /#booths);
+    // normal page reloads always start fresh from the Automaton Gate.
+    if (typeof window !== "undefined" && window.location.hash) {
+      setEntered(true);
+      setPlayGateVideo(false);
+    }
+    return () => {
+      if (fadeTimerRef.current) window.clearInterval(fadeTimerRef.current);
+    };
+  }, []);
+
+  const fadeAudioTo = (target: number, onComplete?: () => void) => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (fadeTimerRef.current) window.clearInterval(fadeTimerRef.current);
+
+    const startVol = audio.volume;
+    const steps = 24;
+    let step = 0;
+    fadeTimerRef.current = window.setInterval(() => {
+      step++;
+      const t = step / steps;
+      audio.volume = Math.min(1, Math.max(0, startVol + (target - startVol) * t));
+      if (step >= steps) {
+        if (fadeTimerRef.current) window.clearInterval(fadeTimerRef.current);
+        fadeTimerRef.current = null;
+        onComplete?.();
+      }
+    }, 60);
+  };
+
+  const startThemeAudio = () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    audio.volume = 0;
+    audio
+      .play()
+      .then(() => {
+        setSoundPlaying(true);
+        fadeAudioTo(TARGET_VOLUME);
+      })
+      .catch(() => {
+        setSoundPlaying(false);
+      });
+  };
+
+  const toggleSound = () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (soundPlaying) {
+      fadeAudioTo(0, () => {
+        audio.pause();
+        setSoundPlaying(false);
+      });
+      if (typeof window !== "undefined") {
+        sessionStorage.setItem("carnival_404_msg", "music");
+      }
+      router.push("/do-not-enter");
+    } else {
+      startThemeAudio();
+    }
+  };
+
+  const handleEnter = () => {
+    if (typeof window !== "undefined") {
+      sessionStorage.setItem("carnival_entered", "1");
+    }
+    setPlayGateVideo(true);
+    setEntered(true);
+  };
+
+  const handleReplayGate = () => {
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.currentTime = 0;
+    }
+    setSoundPlaying(false);
+    setPlayGateVideo(false);
+    if (typeof window !== "undefined") {
+      sessionStorage.removeItem("carnival_entered");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    setEntered(false);
+  };
+
+  return (
+    <div
+      style={GHOST_PURE_WHITE_STYLE}
+      className="relative min-h-screen bg-[#080808] text-[var(--c-ink)] font-jakarta selection:bg-[var(--c-accent)]/35 selection:text-[var(--c-ink)]"
+    >
+      <img
+        src="/assets/carnival/dark-grain-bg.webp"
+        alt=""
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-0 h-full w-full object-cover opacity-100"
+      />
+      <audio ref={audioRef} src="/assets/carnival/carnival-theme.mp3" loop preload="auto" />
+
+      {!entered && <CarnivalGate onEnter={handleEnter} onCoinInsert={startThemeAudio} />}
+
+      {/* Discreet Floating Sound Toggle (top-right) */}
+      {entered && (
+        <button
+          type="button"
+          onClick={toggleSound}
+          aria-pressed={soundPlaying}
+          aria-label={soundPlaying ? "Mute background music" : "Play background music"}
+          title={soundPlaying ? "Mute Carnival Theme" : "Play Carnival Theme"}
+          className={`fixed top-5 right-5 z-40 min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-full border backdrop-blur-md transition-colors cursor-pointer ${
+            soundPlaying
+              ? "border-[var(--c-accent)]/75 bg-[#120B0B]/85 text-[var(--c-accent)]"
+              : "border-[var(--c-border)] bg-[#0D0909]/80 text-[var(--c-muted)] hover:text-[var(--c-ink)]"
+          }`}
+        >
+          {soundPlaying ? (
+            <Volume2 className="w-4 h-4" aria-hidden="true" />
+          ) : (
+            <VolumeX className="w-4 h-4" aria-hidden="true" />
+          )}
+        </button>
+      )}
+
+      <main id="top" className="relative z-10 opacity-100">
+        <CarnivalHero entered={entered} playGateVideo={playGateVideo} showSnow />
+        {entered && (
+          <div className="relative">
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[15]">
+              <Snowfall
+                snowflakeCount={206}
+                speed={[0, 0.5]}
+                wind={[-1, 0.5]}
+                radius={[0.5, 1.5]}
+                color="#dee4fd"
+              />
+            </div>
+            <CarnivalAbout />
+            <SpiralCoasterDivider />
+            <CarnivalBooths />
+            <CarnivalFaq />
+            <CarnivalFooter onReplayGate={handleReplayGate} />
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}
