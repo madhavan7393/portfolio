@@ -135,8 +135,14 @@ export default function NotFound() {
         }}
       />
 
-      {/* Top: '?' + '404' (Hidden in silent Automaton room mode) */}
-      {mode !== "silent" ? (
+      {/* Top: 'Big mistake' on mute trapdoor, '?' + '404' on normal 404, hidden in silent mode */}
+      {mode === "music" ? (
+        <header className="relative z-10 flex flex-col items-center text-center">
+          <h1 className="mt-2 font-spirax text-[clamp(2.4rem,5vw,4rem)] leading-none tracking-[0.04em] text-[#EE2B24] drop-shadow-[0_0_26px_rgba(238,43,36,0.45)]">
+            Big mistake
+          </h1>
+        </header>
+      ) : mode !== "silent" ? (
         <header className="relative z-10 flex flex-col items-center text-center">
           <span className="font-rye text-sm text-[#EE2B24] opacity-90">?</span>
           <h1 className="mt-1 font-spirax text-[clamp(3rem,6vw,4.75rem)] leading-none tracking-[0.06em] text-[#EE2B24] drop-shadow-[0_0_26px_rgba(238,43,36,0.45)]">

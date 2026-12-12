@@ -3,7 +3,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Snowfall from "react-snowfall";
-import { HorrorCharacterSwap } from "@/components/carnival/HorrorCharacterSwap";
 
 const ROLES = ["Design Engineer", "Data-Driven Designer", "Senior UX Architect"];
 
@@ -154,40 +153,6 @@ export function CarnivalHero({ entered, playGateVideo, showSnow = true }: Carniv
             color="#dee4fd"
           />
         </div>
-      )}
-
-      {/* Character 1: Enlarged Opaque Gas-Mask Carnival Visitor Swapping to characterhover1 on Hover */}
-      {showText && (
-        <motion.div
-          initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 28 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.9, delay: 0.45, ease: "easeOut" }}
-          className="hidden lg:block absolute left-[1.5%] xl:left-[3%] bottom-0 z-20 w-[220px] xl:w-[270px]"
-        >
-          <HorrorCharacterSwap
-            baseSrc="/assets/carnival/character1.webp"
-            hoverSrc="/assets/carnival/characterhover1.webp"
-            origin="bottom-left"
-            priority
-          />
-        </motion.div>
-      )}
-
-      {/* Character 6: Fire Gentleman Swapping to characterhover6 at 1.5x Scale on Hover */}
-      {showText && (
-        <motion.div
-          initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 28 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.9, delay: 0.45, ease: "easeOut" }}
-          className="hidden lg:block absolute right-[1.5%] xl:right-[3%] bottom-0 z-20 w-[220px] xl:w-[270px]"
-        >
-          <HorrorCharacterSwap
-            baseSrc="/assets/carnival/character6.webp"
-            hoverSrc="/assets/carnival/characterhover6.webp"
-            origin="bottom-right"
-            priority
-          />
-        </motion.div>
       )}
 
       {/* Typography Emerging Upward Out of the Ground Mist (looser line-box prevents Spirax g/y descender clipping) */}

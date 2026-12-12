@@ -34,6 +34,7 @@ export function SpiralCoasterDivider() {
           baseSrc="/assets/carnival/character2.webp"
           hoverSrc="/assets/carnival/characterhover2.webp"
           origin="bottom-left"
+          soundType="laugh"
           className="hidden md:block w-44 lg:w-56 xl:w-64 shrink-0 self-end z-20"
         />
 
@@ -81,6 +82,7 @@ export function SpiralCoasterDivider() {
           baseSrc="/assets/carnival/character5.webp"
           hoverSrc="/assets/carnival/characterhover5.webp"
           origin="bottom-right"
+          soundType="violin"
           className="hidden md:block w-48 lg:w-60 xl:w-72 shrink-0 self-end z-20"
         />
       </div>
