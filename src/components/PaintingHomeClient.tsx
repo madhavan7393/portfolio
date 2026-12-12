@@ -6,8 +6,6 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowUpRight, Calendar, Check, Copy, Plus } from "lucide-react";
 import { MatrixTrail } from "@/components/ui/matrix-trail";
-import { WobbleCard } from "@/components/ui/wobble-card";
-import { FollowerPointerCard } from "@/components/ui/following-pointer";
 import CausticsBackground from "@/components/kokonutui/caustics-background";
 import GlitchText from "@/components/kokonutui/glitch-text";
 import TypewriterTitle from "@/components/kokonutui/type-writer";
@@ -1001,19 +999,14 @@ export function PaintingHomeClient() {
                   </div>
                 </div>
 
-                <FollowerPointerCard
-                  title={`Read Case Study · ${featured.impactBadge}`}
-                  className="rounded-3xl"
+                <Link
+                  href={featured.href}
+                  onMouseEnter={() => setPeekActive(true)}
+                  onMouseLeave={() => setPeekActive(false)}
+                  onFocus={() => setPeekActive(true)}
+                  onBlur={() => setPeekActive(false)}
+                  className="paint-focus paint-card group block rounded-3xl overflow-hidden"
                 >
-                  <WobbleCard containerClassName="rounded-3xl">
-                    <Link
-                      href={featured.href}
-                      onMouseEnter={() => setPeekActive(true)}
-                      onMouseLeave={() => setPeekActive(false)}
-                      onFocus={() => setPeekActive(true)}
-                      onBlur={() => setPeekActive(false)}
-                      className="paint-focus paint-card group block rounded-3xl overflow-hidden !border-0 !shadow-none"
-                    >
                   <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] gap-7 p-6 sm:p-8 items-center">
                     <div className="space-y-4">
                       <div className="flex flex-wrap items-center gap-2.5">
@@ -1052,9 +1045,7 @@ export function PaintingHomeClient() {
                       />
                     </div>
                   </div>
-                    </Link>
-                  </WobbleCard>
-                </FollowerPointerCard>
+                </Link>
               </div>
             );
           })()}
@@ -1062,21 +1053,16 @@ export function PaintingHomeClient() {
           {/* Remaining 4 Projects in 2x2 Balanced Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-7 sm:gap-8">
             {MADHAVAN_PROJECTS.slice(1).map((project) => (
-              <FollowerPointerCard
+              <Link
                 key={project.id}
-                title={`${project.category} · Open →`}
-                className="flex h-full rounded-3xl"
+                href={project.href}
+                data-scroll-item
+                onMouseEnter={() => setPeekActive(true)}
+                onMouseLeave={() => setPeekActive(false)}
+                onFocus={() => setPeekActive(true)}
+                onBlur={() => setPeekActive(false)}
+                className="paint-focus paint-card group flex flex-col justify-between rounded-3xl overflow-hidden"
               >
-                <WobbleCard containerClassName="flex h-full w-full flex-col rounded-3xl" className="flex flex-col">
-                  <Link
-                    href={project.href}
-                    data-scroll-item
-                    onMouseEnter={() => setPeekActive(true)}
-                    onMouseLeave={() => setPeekActive(false)}
-                    onFocus={() => setPeekActive(true)}
-                    onBlur={() => setPeekActive(false)}
-                    className="paint-focus paint-card group flex flex-1 flex-col justify-between rounded-3xl overflow-hidden !border-0 !shadow-none"
-                  >
                 <div className="p-6 sm:p-8 flex flex-col gap-5 flex-1">
                   <div className="rounded-2xl overflow-hidden border border-[#E2D9C5] bg-[#F8FAFC] aspect-[16/10] flex items-center justify-center">
                     <img
@@ -1109,11 +1095,9 @@ export function PaintingHomeClient() {
                       <span>Open</span>
                       <ArrowUpRight className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
                     </span>
-                    </div>
                   </div>
-                  </Link>
-                </WobbleCard>
-              </FollowerPointerCard>
+                </div>
+              </Link>
             ))}
           </div>
         </div>
