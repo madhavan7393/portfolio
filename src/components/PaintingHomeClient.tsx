@@ -5,7 +5,12 @@ import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowUpRight, Calendar, Check, Copy, Plus } from "lucide-react";
+import { motion } from "motion/react";
 import { MatrixTrail } from "@/components/ui/matrix-trail";
+import { type ExpandProjectMetric } from "@/components/ui/expand-on-hover";
+import { StickyCardStack } from "@/components/ui/sticky-card-stack";
+import { TextRoll } from "@/components/ui/text-roll";
+import { ScrollSvgDivider } from "@/components/ui/scroll-svg-divider";
 import CausticsBackground from "@/components/kokonutui/caustics-background";
 import GlitchText from "@/components/kokonutui/glitch-text";
 import TypewriterTitle from "@/components/kokonutui/type-writer";
@@ -20,14 +25,21 @@ interface WorkProject {
   year: string;
   category: string;
   title: string;
+  shortLabel: string;
   subtitle: string;
   impactBadge: string;
   ticker: string;
   href: string;
   image: string;
   imageAlt: string;
+  metrics: ExpandProjectMetric[];
   isContain?: boolean;
 }
+
+const ABOUT_PARAGRAPHS = [
+  "I’m a designer who’s genuinely fascinated by human psychology and the puzzle of building complex systems. I’m not one to just 'move pixels'—I’d much rather dig into the research to make sure we’re tackling the right problems from the start. Whether I’m untangling a complex legacy workflow or architecting something brand new in the AI space, I love teaming up with engineers and PMs to turn a messy shared vision into a polished, user-tested reality that actually works for people.",
+  "For 7 years, I have developed a diverse portfolio of digital products, from Therapy Management, E-learning, point of sale solutions to specialized projects in land acquisition, AI, and government services.",
+];
 
 const MADHAVAN_PROJECTS: WorkProject[] = [
   {
@@ -36,6 +48,7 @@ const MADHAVAN_PROJECTS: WorkProject[] = [
     year: "2025",
     category: "Digital Transformation · Government",
     title: "Empowering TN Government through Digital Solutions",
+    shortLabel: "TNAU AGRICART",
     subtitle:
       "Redesigning TNAU's agriculture marketplace from a manual single-vendor system to an automated multi-vendor platform—reducing order cancellations and driving Year-on-Year revenue growth.",
     impactBadge: "Multi-Vendor State AgriCommerce",
@@ -44,13 +57,40 @@ const MADHAVAN_PROJECTS: WorkProject[] = [
     href: "/work/tnau-agricart",
     image: "/assets/work/tnau.png",
     imageAlt: "TNAU AgriCart multi-vendor branch order management interface",
+    metrics: [
+      { value: "₹77L+/mo", label: "Avg. Monthly Sales" },
+      { value: "15×", label: "Vendor Growth (70 → 1K+)" },
+      { value: "2023–25", label: "B2B SaaS Platform" },
+    ],
+  },
+  {
+    id: "mavanta",
+    num: "02",
+    year: "2025",
+    category: "HealthTech · Clinical OS",
+    title: "Mavanta: Unified Clinical & Parent Hub",
+    shortLabel: "MAVANTA OS",
+    subtitle:
+      "Designing a production clinical operating system for therapy centers—unifying assessments, IEPs, parent reports, and billing in one calm workspace.",
+    impactBadge: "Shipped Production Platform",
+    ticker:
+      "HealthTech · 2025 · Clinical OS · Assessments · Parent Portal · Billing · Design System · Production · ",
+    href: "/work/mavanta",
+    image: "/assets/mavanta/story_unified_hub_1786164285530.png",
+    imageAlt: "Mavanta unified clinical and parent hub interface",
+    metrics: [
+      { value: "100%", label: "Device Compatibility" },
+      { value: "15s QR", label: "Rotating Check-In Lock" },
+      { value: "Live", label: "mavanta.in Production" },
+    ],
   },
   {
     id: "skilllync",
-    num: "02",
+    num: "03",
     year: "2022",
     category: "Ed-Tech Redesign · LMS",
     title: "Improving Student Experience with Ed-tech Platform",
+    shortLabel: "SKILL-LYNC LMS",
     subtitle:
       "Revamping Skill-Lync's post-sales student experience—from NPS analysis and qualitative research to redesigning mentoring sessions and the LMS interface.",
     impactBadge: "NPS & O3 Mentoring Overhaul",
@@ -59,13 +99,19 @@ const MADHAVAN_PROJECTS: WorkProject[] = [
     href: "/work/skill-lync",
     image: "/assets/work/skilllync.png",
     imageAlt: "Skill-Lync LMS student dashboard usability audit and redesign",
+    metrics: [
+      { value: "2,141", label: "NPS Survey Responses" },
+      { value: "O3 Flow", label: "Mentoring Overhaul" },
+      { value: "2022", label: "LMS Redesign" },
+    ],
   },
   {
     id: "v2web",
-    num: "03",
+    num: "04",
     year: "2020",
     category: "Legacy Modernization · SaaS",
     title: "QueueBuster Web Application Redesign",
+    shortLabel: "QUEUEBUSTER WEB",
     subtitle:
       "A complete redesign of the QueueBuster POS web app—solving speed, navigation, and usability issues across 11 modules with 100s of wireframes and a full design system.",
     impactBadge: "11 Modules · Full Design System",
@@ -74,13 +120,19 @@ const MADHAVAN_PROJECTS: WorkProject[] = [
     href: "/work/queuebuster",
     image: "/assets/work/v2.png",
     imageAlt: "QueueBuster web application reactive dashboard mockup on laptop",
+    metrics: [
+      { value: "11", label: "Redesigned Modules" },
+      { value: "100s", label: "Wireframes & Flows" },
+      { value: "System", label: "Full UI Foundation" },
+    ],
   },
   {
     id: "qbapp",
-    num: "04",
+    num: "05",
     year: "2019",
     category: "POS Application · Retail",
     title: "Improving QueueBuster Android Application",
+    shortLabel: "QB ANDROID POS",
     subtitle:
       "Redesigning the POS Android app to reduce support calls—tackling feature visibility, cart customization, product information, and complex create-product flows.",
     impactBadge: "30,000+ Merchants Scaled",
@@ -89,13 +141,19 @@ const MADHAVAN_PROJECTS: WorkProject[] = [
     href: "/work/qbapp",
     image: "/assets/work/qbapp.png",
     imageAlt: "QueueBuster Android POS tablet application billing interface",
+    metrics: [
+      { value: "30,000+", label: "Active Merchants" },
+      { value: "Offline", label: "First-Class Billing" },
+      { value: "2019", label: "Android POS App" },
+    ],
   },
   {
     id: "estore",
-    num: "05",
+    num: "06",
     year: "2021",
     category: "E-Commerce Platform · Storefront",
     title: "Khata & eStore: Universal Commerce",
+    shortLabel: "KHATA & ESTORE",
     subtitle:
       "Designing a storefront builder and digital Khata credit ledger for QueueBuster's Android POS app, replacing traditional notebooks for Kirana, Retail, Services, and Hospitality.",
     impactBadge: "Omnichannel POS + Khata",
@@ -104,6 +162,11 @@ const MADHAVAN_PROJECTS: WorkProject[] = [
     href: "/work/estore",
     image: "/assets/work/estore.png",
     imageAlt: "QueueBuster eStore multi-vertical commerce architecture diagram",
+    metrics: [
+      { value: "4+", label: "Retail Verticals" },
+      { value: "POS + Web", label: "Omnichannel Ledger" },
+      { value: "2021", label: "Storefront Builder" },
+    ],
   },
 ];
 
@@ -412,6 +475,61 @@ export function PaintingHomeClient() {
     setSanctuaryRevealed(true);
   }, []);
 
+  useEffect(() => {
+    if (sanctuaryRevealed) return;
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+
+    const group = glyphGroupRef.current;
+    if (!group) return;
+
+    const glyphLines = group.querySelectorAll<HTMLElement>("[data-glyph-line]");
+    const glyphChars = group.querySelectorAll<HTMLElement>("[data-glyph-char]");
+
+    const ctx = gsap.context(() => {
+      if (glyphChars.length) {
+        gsap.to(glyphChars, {
+          y: -5,
+          duration: 1.8,
+          stagger: {
+            each: 0.16,
+            from: "start",
+            repeat: -1,
+            yoyo: true,
+          },
+          ease: "sine.inOut",
+        });
+      }
+
+      if (glyphLines.length >= 3) {
+        gsap.to([glyphLines[0], glyphLines[2]], {
+          opacity: 0.58,
+          duration: 2.4,
+          stagger: 0.6,
+          repeat: -1,
+          yoyo: true,
+          ease: "sine.inOut",
+        });
+      }
+
+      if (glyphLines[3]) {
+        gsap.to(glyphLines[3], {
+          opacity: 0.45,
+          duration: 1.6,
+          repeat: -1,
+          yoyo: true,
+          ease: "sine.inOut",
+        });
+      }
+    }, group);
+
+    return () => ctx.revert();
+  }, [sanctuaryRevealed]);
+
   const triggerAwakening = useCallback(() => {
     if (awakeningStartedRef.current || sanctuaryRevealedRef.current) return;
     awakeningStartedRef.current = true;
@@ -427,6 +545,9 @@ export function PaintingHomeClient() {
     const glyphLines = glyphGroupRef.current?.querySelectorAll<HTMLElement>("[data-glyph-line]");
     const glyphChars = glyphGroupRef.current?.querySelectorAll<HTMLElement>("[data-glyph-char]");
     const portalEl = sanctuaryStageRef.current;
+
+    if (glyphChars?.length) gsap.killTweensOf(glyphChars);
+    if (glyphLines?.length) gsap.killTweensOf(glyphLines);
 
     const tl = gsap.timeline();
 
@@ -660,6 +781,16 @@ export function PaintingHomeClient() {
       className={`painting-shell font-jakarta selection:bg-[#9A3F1B]/15 selection:text-[#1F1A14] ${sanctuaryRevealed ? "" : "h-[100dvh] overflow-hidden"
         }`}
     >
+      {sanctuaryRevealed && (
+        <MatrixTrail
+          globalPointer
+          color="#B38332"
+          highlightColor="#7A4B0E"
+          backgroundColor="transparent"
+          cellSize={22}
+          className="z-[2]"
+        />
+      )}
       {/* Fixed Hieroglyph Navigation Bar — appears cleanly once the sandstone plinth explodes into the Sanctuary */}
       <header
         aria-hidden={!sanctuaryRevealed}
@@ -690,12 +821,12 @@ export function PaintingHomeClient() {
               <a
                 key={item.href}
                 href={item.href}
-                className="paint-focus paint-nav-link min-h-[44px] px-2 sm:px-3 inline-flex items-center gap-1.5 rounded-full text-[11px] sm:text-sm font-medium text-[#5C5245] hover:text-[#1F1A14] hover:bg-[#EAE2CF]/60 whitespace-nowrap"
+                className="group paint-focus paint-nav-link min-h-[44px] px-2 sm:px-3 inline-flex items-center gap-1.5 rounded-full text-[11px] sm:text-sm font-medium text-[#5C5245] hover:text-[#1F1A14] hover:bg-[#EAE2CF]/60 whitespace-nowrap"
               >
                 <span className="hidden md:inline font-hieroglyph text-sm text-[#9A3F1B]" aria-hidden="true">
                   {item.glyph}
                 </span>
-                <span>{item.label}</span>
+                <TextRoll>{item.label}</TextRoll>
               </a>
             ))}
           </div>
@@ -704,11 +835,11 @@ export function PaintingHomeClient() {
             href="https://calendly.com/madhavan7393/15-minute-google-meet"
             target="_blank"
             rel="noopener noreferrer"
-            className="paint-focus paint-btn shrink-0 min-h-[44px] px-3 sm:px-4 inline-flex items-center gap-1.5 rounded-full bg-[#9A3F1B] text-[#FBF8F0] hover:bg-[#823415] text-xs font-semibold whitespace-nowrap"
+            className="group paint-focus paint-btn shrink-0 min-h-[44px] px-3 sm:px-4 inline-flex items-center gap-1.5 rounded-full bg-[#9A3F1B] text-[#FBF8F0] hover:bg-[#823415] text-xs font-semibold whitespace-nowrap"
           >
             <Calendar className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             <span className="sm:hidden">Book</span>
-            <span className="hidden sm:inline">Schedule Call</span>
+            <TextRoll className="hidden sm:inline-flex">Schedule Call</TextRoll>
           </a>
         </nav>
       </header>
@@ -794,78 +925,15 @@ export function PaintingHomeClient() {
         <div
           ref={sanctuaryStageRef}
           aria-hidden={!sanctuaryRevealed}
-          className={`relative z-30 w-full min-h-[100dvh] pt-28 pb-14 md:pt-36 md:pb-12 flex items-center bg-[#F2ECE1] will-change-[clip-path,opacity] ${sanctuaryRevealed
-            ? "opacity-100 pointer-events-auto"
-            : "opacity-0 pointer-events-none"
+          className={`relative z-30 w-full min-h-[100dvh] pt-28 pb-14 md:pt-36 md:pb-12 flex items-center will-change-[clip-path,opacity] ${sanctuaryRevealed
+            ? "opacity-100 pointer-events-auto bg-transparent"
+            : "opacity-0 pointer-events-none bg-[#F2ECE1]"
             }`}
         >
-          {/* Desktop Symmetrical Sanctuary Mural (>= 900px) */}
-          <div
-            data-hero-beat="art"
-            className="hidden min-[900px]:block absolute inset-0 pointer-events-none select-none overflow-hidden"
-            aria-hidden="true"
-          >
-            <img
-              src="/assets/painting/hero-fresco.webp"
-              alt=""
-              width={2752}
-              height={1536}
-              className="w-full h-full object-cover object-center"
-            />
-            <div
-              className="absolute inset-x-0 bottom-0 h-28"
-              style={{
-                background: "linear-gradient(180deg, rgba(242,236,225,0) 0%, rgba(242,236,225,0.96) 100%)",
-              }}
-            />
-          </div>
-
-          {/* Tablet Symmetrical Sanctuary Mural (768px - 899px) */}
-          <div
-            data-hero-beat="art"
-            className="hidden md:block min-[900px]:hidden absolute inset-0 pointer-events-none select-none overflow-hidden"
-            aria-hidden="true"
-          >
-            <img
-              src="/assets/painting/hero-fresco-tablet.webp"
-              alt=""
-              width={1792}
-              height={2400}
-              className="w-full h-full object-cover object-center opacity-25"
-            />
-            <div
-              className="absolute inset-x-0 bottom-0 h-28"
-              style={{
-                background: "linear-gradient(180deg, rgba(242,236,225,0) 0%, rgba(242,236,225,0.96) 100%)",
-              }}
-            />
-          </div>
-
-          {/* Mobile Symmetrical Sanctuary Mural (< 768px) */}
-          <div
-            data-hero-beat="art"
-            className="md:hidden absolute inset-0 pointer-events-none select-none overflow-hidden"
-            aria-hidden="true"
-          >
-            <img
-              src="/assets/painting/hero-fresco-mobile.webp"
-              alt=""
-              width={1536}
-              height={2752}
-              className="w-full h-full object-cover object-center opacity-25"
-            />
-            <div
-              className="absolute inset-x-0 bottom-0 h-28"
-              style={{
-                background: "linear-gradient(180deg, rgba(242,236,225,0) 0%, rgba(242,236,225,0.96) 100%)",
-              }}
-            />
-          </div>
-
-          <div className="relative z-10 w-full max-w-6xl mx-auto px-5 sm:px-8">
-            <div className="max-w-4xl mx-auto text-center space-y-6">
+          <div className="relative z-10 w-full max-w-7xl mx-auto px-5 sm:px-8">
+            <div className="max-w-6xl mx-auto text-center space-y-7 sm:space-y-9">
               <div data-hero-beat="headline">
-                <h1 className="font-marcellus flex flex-col items-center gap-1.5 sm:gap-2 text-[2.25rem] sm:text-[3.1rem] lg:text-[3.4rem] leading-[1.08] tracking-[-0.025em] text-[#1F1A14] text-center">
+                <h1 className="font-marcellus flex flex-col items-center gap-1.5 sm:gap-2 text-[clamp(2.85rem,6.4vw,5.4rem)] leading-[1.02] tracking-[-0.025em] text-[#1F1A14] text-center">
                   <span className="block">I&apos;m Madhavan,</span>
                   <span className="flex justify-center w-full text-[#9A3F1B]">
                     <DynamicText
@@ -876,7 +944,7 @@ export function PaintingHomeClient() {
                         "Senior UX Designer",
                       ]}
                       interval={2400}
-                      className="!font-marcellus !text-[2.35rem] sm:!text-[3.5rem] lg:!text-[4.15rem] !leading-[1.04] !tracking-[-0.025em] !text-[#9A3F1B] text-center"
+                      className="!font-marcellus !text-[clamp(3.25rem,7.8vw,6.85rem)] !leading-[1.0] !tracking-[-0.03em] !text-[#9A3F1B] text-center"
                     />
                   </span>
                   <span className="block">crafting experiences.</span>
@@ -890,7 +958,7 @@ export function PaintingHomeClient() {
                   trigger="idle"
                   intensity="subtle"
                   accent="#1E3A5F"
-                  className="font-jakarta text-base sm:text-[1.15rem] leading-[1.65] !text-[#453D32] max-w-[54ch] mx-auto text-center block"
+                  className="font-jakarta text-base sm:text-[1.25rem] leading-[1.68] !text-[#453D32] max-w-[60ch] mx-auto text-center block"
                 />
               </div>
             </div>
@@ -942,7 +1010,7 @@ export function PaintingHomeClient() {
       </section>
 
       {/* Architectural Ornament Crest: Winged Scarab with flanking half-lines separating Hero & Work */}
-      <div className="relative bg-[#F2ECE1] pt-10 pb-2 px-5 sm:px-8 flex items-center justify-center select-none" aria-hidden="true">
+      <div className="relative z-10 bg-transparent pt-10 pb-2 px-5 sm:px-8 flex items-center justify-center select-none" aria-hidden="true">
         <div className="w-full max-w-5xl flex items-center gap-5">
           <div className="h-px flex-1 bg-[#D9CEB8]" />
           <img
@@ -956,172 +1024,69 @@ export function PaintingHomeClient() {
         </div>
       </div>
 
-      {/* SECTION 2: Work + Signature Peeking Scribe Mascot */}
-      <section id="work" data-scroll-group className="py-16 sm:py-24 px-5 sm:px-8">
+      {/* SECTION 2: Work + Signature Peeking Scribe Mascot (Skiper16 Sticky Card Stack) */}
+      <section
+        id="work"
+        data-scroll-group
+        className="relative z-10 w-full py-16 sm:py-24 px-4 sm:px-6 lg:px-10"
+      >
         <div
           className="max-w-6xl mx-auto paint-work-stage"
           data-peek={peekActive ? "active" : "idle"}
         >
-          <div data-scroll-item className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14 sm:mb-18">
+          <div data-scroll-item className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10 sm:mb-12">
             <h2
               data-ink-reveal
               className="font-marcellus text-[clamp(2rem,3.4vw,2.75rem)] leading-[1.1] tracking-[-0.02em] text-[#1F1A14]"
             >
               Work.
             </h2>
+            <p className="font-mono-tech text-[11px] uppercase tracking-[0.2em] text-[#786B59]">
+              06 Selected Case Studies · Scroll to stack · Click to open
+            </p>
           </div>
 
-          {/* Featured Card 01 with Peeking Scribe perched directly on top-right card rim */}
-          {(() => {
-            const featured = MADHAVAN_PROJECTS[0];
-            return (
-              <div data-scroll-item className="relative pt-14 sm:pt-20 mb-8">
-                {/* Peeking Scribe Mascot breaking the grid upward (cursor-tracked lean + wand aura) */}
+          <div data-scroll-item className="relative pt-10 sm:pt-12">
+            {/* Peeking Scribe Mascot perched on the top-right rim of the first card */}
+            <div
+              className="paint-peek pointer-events-none select-none absolute -top-4 sm:-top-5 right-5 sm:right-10 z-20 w-[140px] sm:w-[180px]"
+              aria-hidden="true"
+            >
+              <div ref={peekTrackRef} className="relative will-change-transform">
                 <div
-                  className="paint-peek pointer-events-none select-none absolute -top-2 sm:-top-4 right-5 sm:right-12 z-20 w-[165px] sm:w-[235px]"
-                  aria-hidden="true"
-                >
-                  <div ref={peekTrackRef} className="relative will-change-transform">
-                    <div
-                      className="paint-stylus-aura pointer-events-none absolute top-[14%] left-[4%] w-16 h-16 rounded-full blur-md"
-                      style={{
-                        background:
-                          "radial-gradient(circle, rgba(212,164,74,0.85) 0%, rgba(196,154,58,0) 72%)",
-                      }}
-                    />
-                    <img
-                      src="/assets/painting/peeking-scribe.webp"
-                      alt=""
-                      width={1827}
-                      height={1129}
-                      className="relative z-10 w-full h-auto drop-shadow-[0_6px_14px_rgba(31,26,20,0.12)]"
-                    />
-                  </div>
-                </div>
-
-                <Link
-                  href={featured.href}
-                  onMouseEnter={() => setPeekActive(true)}
-                  onMouseLeave={() => setPeekActive(false)}
-                  onFocus={() => setPeekActive(true)}
-                  onBlur={() => setPeekActive(false)}
-                  className="paint-focus paint-card group block rounded-3xl overflow-hidden"
-                >
-                  <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] gap-7 p-6 sm:p-8 items-center">
-                    <div className="space-y-4">
-                      <div className="flex flex-wrap items-center gap-2.5">
-                        <span className="font-mono-tech text-xs font-semibold px-2.5 py-1 rounded-full bg-[#EAE2CF] text-[#1F1A14]">
-                          {featured.num} · {featured.year}
-                        </span>
-                        <span className="text-xs font-semibold text-[#9A3F1B] uppercase tracking-wider">
-                          {featured.category}
-                        </span>
-                      </div>
-
-                      <h3 className="font-marcellus text-2xl sm:text-3xl leading-[1.2] text-[#1F1A14]">
-                        {featured.title}
-                      </h3>
-
-                      <p className="text-sm sm:text-base leading-relaxed text-[#5C5245]">
-                        {featured.subtitle}
-                      </p>
-
-                      <div className="pt-2 flex items-center justify-between gap-4 border-t border-[#E6DEC9]">
-                        <span className="text-xs font-semibold text-[#1E3A5F]">{featured.impactBadge}</span>
-                        <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1F1A14] whitespace-nowrap">
-                          <span>Read Case Study</span>
-                          <ArrowUpRight className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="rounded-2xl overflow-hidden border border-[#D9CEB8] bg-[#F4EFE2] aspect-[16/10]">
-                      <img
-                        src={featured.image}
-                        alt={featured.imageAlt}
-                        width={1200}
-                        height={750}
-                        className="paint-work-thumb w-full h-full object-cover object-top"
-                      />
-                    </div>
-                  </div>
-                </Link>
+                  className="paint-stylus-aura pointer-events-none absolute top-[14%] left-[4%] w-14 h-14 rounded-full blur-md"
+                  style={{
+                    background:
+                      "radial-gradient(circle, rgba(212,164,74,0.85) 0%, rgba(196,154,58,0) 72%)",
+                  }}
+                />
+                <img
+                  src="/assets/painting/peeking-scribe.webp"
+                  alt=""
+                  width={1827}
+                  height={1129}
+                  className="relative z-10 w-full h-auto drop-shadow-[0_6px_14px_rgba(31,26,20,0.12)]"
+                />
               </div>
-            );
-          })()}
+            </div>
 
-          {/* Remaining 4 Projects in 2x2 Balanced Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-7 sm:gap-8">
-            {MADHAVAN_PROJECTS.slice(1).map((project) => (
-              <Link
-                key={project.id}
-                href={project.href}
-                data-scroll-item
-                onMouseEnter={() => setPeekActive(true)}
-                onMouseLeave={() => setPeekActive(false)}
-                onFocus={() => setPeekActive(true)}
-                onBlur={() => setPeekActive(false)}
-                className="paint-focus paint-card group flex flex-col justify-between rounded-3xl overflow-hidden"
-              >
-                <div className="p-6 sm:p-8 flex flex-col gap-5 flex-1">
-                  <div className="rounded-2xl overflow-hidden border border-[#E2D9C5] bg-[#F8FAFC] aspect-[16/10] flex items-center justify-center">
-                    <img
-                      src={project.image}
-                      alt={project.imageAlt}
-                      width={840}
-                      height={560}
-                      className={`paint-work-thumb w-full h-full ${project.isContain ? "object-contain p-2 bg-[#F8FAFC]" : "object-cover object-center"}`}
-                    />
-                  </div>
-
-                  <div className="space-y-3 flex-1">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono-tech text-xs font-semibold px-2.5 py-1 rounded-full bg-[#EAE2CF] text-[#1F1A14]">
-                        {project.num} · {project.year}
-                      </span>
-                      <span className="text-xs font-medium text-[#9A3F1B]">{project.impactBadge}</span>
-                    </div>
-
-                    <h3 className="font-marcellus text-xl sm:text-2xl leading-[1.22] text-[#1F1A14]">
-                      {project.title}
-                    </h3>
-
-                    <p className="text-sm leading-relaxed text-[#5C5245]">{project.subtitle}</p>
-                  </div>
-
-                  <div className="pt-3 border-t border-[#E6DEC9] flex items-center justify-between text-sm font-semibold text-[#1E3A5F]">
-                    <span>{project.category}</span>
-                    <span className="inline-flex items-center gap-1 whitespace-nowrap">
-                      <span>Open</span>
-                      <ArrowUpRight className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
-                    </span>
-                  </div>
-                </div>
-              </Link>
-            ))}
+            <StickyCardStack
+              items={MADHAVAN_PROJECTS}
+              onFirstCardHover={(active) => setPeekActive(active)}
+            />
           </div>
         </div>
       </section>
 
-      {/* Nile Water Zigzag Divider separating Work & About */}
-      <div className="max-w-5xl mx-auto px-5 sm:px-8 py-4 flex items-center gap-4 select-none" aria-hidden="true">
-        <div className="h-px flex-1 bg-[#D9CEB8]" />
-        <img
-          src="/assets/painting/glyph-nile-wave.webp"
-          alt=""
-          width={879}
-          height={154}
-          className="w-56 sm:w-72 h-auto opacity-85"
-        />
-        <div className="h-px flex-1 bg-[#D9CEB8]" />
-      </div>
+      {/* Nile Water Zigzag Scroll-Drawn Divider separating Work & About */}
+      <ScrollSvgDivider />
 
       {/* SECTION 3: About Me + Dropping Senior Product Designer Skills (ShapeHero) & Resume Printer */}
-      <div id="about" data-scroll-group className="relative overflow-hidden border-b border-[#D9CEB8]">
+      <div id="about" data-scroll-group className="relative z-10 overflow-hidden border-b border-[#D9CEB8]">
         <ShapeHero
           shapes={SENIOR_DESIGNER_SHAPES}
           fill={0.22}
-          className="min-h-0 pt-20 pb-[300px] sm:pt-28 sm:pb-[300px] px-5 sm:px-8 !bg-[#F2ECE1] items-stretch justify-start"
+          className="min-h-0 pt-20 pb-[300px] sm:pt-28 sm:pb-[300px] px-5 sm:px-8 !bg-transparent items-stretch justify-start"
         >
           <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] gap-12 lg:gap-16 items-center">
             <div data-scroll-item className="space-y-7">
@@ -1142,18 +1107,24 @@ export function PaintingHomeClient() {
                 />
               </div>
 
-              <div className="space-y-4 text-base sm:text-[1.0625rem] leading-[1.7] text-[#352E25]">
-                <p>
-                  I’m a designer who’s genuinely fascinated by human psychology and the puzzle of building complex
-                  systems. I’m not one to just &apos;move pixels&apos;—I’d much rather dig into the research to make
-                  sure we’re tackling the right problems from the start. Whether I’m untangling a complex legacy workflow
-                  or architecting something brand new in the AI space, I love teaming up with engineers and PMs to turn
-                  a messy shared vision into a polished, user-tested reality that actually works for people.
-                </p>
-                <p>
-                  For 7 years, I have developed a diverse portfolio of digital products, from Therapy Management, E-learning,
-                  point of sale solutions to specialized projects in land acquisition, AI, and government services.
-                </p>
+              <div className="space-y-4">
+                {ABOUT_PARAGRAPHS.map((paragraph, idx) => (
+                  <div key={idx} className="overflow-hidden">
+                    <motion.p
+                      initial={{ y: 22, opacity: 0 }}
+                      whileInView={{ y: 0, opacity: 1 }}
+                      viewport={{ once: true, amount: 0.3 }}
+                      transition={{
+                        duration: 0.6,
+                        delay: idx * 0.14,
+                        ease: [0.22, 1, 0.36, 1],
+                      }}
+                      className="text-base sm:text-[1.0625rem] leading-[1.75] text-[#352E25]"
+                    >
+                      {paragraph}
+                    </motion.p>
+                  </div>
+                ))}
               </div>
             </div>
 
@@ -1176,7 +1147,7 @@ export function PaintingHomeClient() {
       </div>
 
       {/* SECTION 4: FAQ — How I work + Laptop Scribe */}
-      <section id="faq" data-scroll-group className="py-24 sm:py-32 px-5 sm:px-8 border-b border-[#D9CEB8]">
+      <section id="faq" data-scroll-group className="relative z-10 py-24 sm:py-32 px-5 sm:px-8 border-b border-[#D9CEB8]">
         <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] gap-12 lg:gap-16 items-start">
           {/* Sticky companion panel with Animated Laptop Scribe Loop */}
           <div data-scroll-item className="lg:sticky lg:top-28 space-y-6">
@@ -1289,7 +1260,7 @@ export function PaintingHomeClient() {
       </section>
 
       {/* SECTION 5: Centered Footer — CausticsBackground + Stone + InkBackground + Download Resume Modal */}
-      <footer id="contact" data-scroll-group>
+      <footer id="contact" data-scroll-group className="relative z-20 bg-[#F2ECE1]">
         <CausticsBackground
           title=""
           interactive
@@ -1336,10 +1307,10 @@ export function PaintingHomeClient() {
                     target="_blank"
                     rel="noopener noreferrer"
                     data-shadow="box"
-                    className="paint-focus paint-btn min-h-[46px] px-6 inline-flex items-center gap-2 rounded-full bg-[#9A3F1B] text-[#FBF8F0] hover:bg-[#823415] text-sm font-semibold shadow-sm whitespace-nowrap"
+                    className="group paint-focus paint-btn min-h-[46px] px-6 inline-flex items-center gap-2 rounded-full bg-[#9A3F1B] text-[#FBF8F0] hover:bg-[#823415] text-sm font-semibold shadow-sm whitespace-nowrap"
                   >
                     <Calendar className="w-4 h-4" aria-hidden="true" />
-                    <span>Schedule Call</span>
+                    <TextRoll>Schedule Call</TextRoll>
                   </a>
 
                   <button
@@ -1388,14 +1359,16 @@ export function PaintingHomeClient() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Medium"
-                  className="paint-focus inline-flex items-center gap-1.5 hover:opacity-70 transition-opacity"
+                  className="group paint-focus inline-flex items-center gap-1.5 hover:opacity-80 transition-opacity"
                 >
                   <svg viewBox="0 0 26 16" className="h-[14px] w-auto fill-current" aria-hidden="true">
                     <circle cx="7" cy="8" r="7" />
                     <ellipse cx="18" cy="8" rx="3.4" ry="6.2" />
                     <ellipse cx="24" cy="8" rx="1.4" ry="5.4" />
                   </svg>
-                  <span className="font-serif text-[16px] font-bold tracking-tight leading-none">Medium</span>
+                  <TextRoll className="font-serif text-[16px] font-bold tracking-tight leading-none">
+                    Medium
+                  </TextRoll>
                 </a>
 
                 <a
@@ -1403,9 +1376,11 @@ export function PaintingHomeClient() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="LinkedIn"
-                  className="paint-focus inline-flex items-center gap-0.5 hover:opacity-70 transition-opacity"
+                  className="group paint-focus inline-flex items-center gap-0.5 hover:opacity-80 transition-opacity"
                 >
-                  <span className="font-sans text-[16px] font-bold tracking-tight leading-none">Linked</span>
+                  <TextRoll className="font-sans text-[16px] font-bold tracking-tight leading-none">
+                    Linked
+                  </TextRoll>
                   <span className="inline-flex items-center justify-center rounded-[3px] bg-[#1F1A14] text-[#F2ECE1] font-sans text-[13px] font-extrabold leading-none px-1 py-0.5">
                     in
                   </span>

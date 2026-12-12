@@ -16,6 +16,8 @@ interface MatrixTrailProps {
   cellSize?: number;
   /** Characters to render in the trail */
   characters?: string;
+  /** Track pointer across the whole window (useful when layered behind content) */
+  globalPointer?: boolean;
 }
 
 const DEFAULT_CHARS = "𓂀𓃭𓆣𓇋𓈖𓊹𓋹𓏏𓅓𓄿𓂧𓉔0123456789ABCDEF";
@@ -28,6 +30,7 @@ export function MatrixTrail({
   backgroundColor = "#F2ECE1",
   cellSize = 22,
   characters = DEFAULT_CHARS,
+  globalPointer = false,
 }: MatrixTrailProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -60,8 +63,8 @@ export function MatrixTrail({
     const resize = () => {
       const rect = container.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      width = rect.width;
-      height = rect.height;
+      width = rect.width > 0 ? rect.width : globalPointer ? window.innerWidth : 0;
+      height = rect.height > 0 ? rect.height : globalPointer ? window.innerHeight : 0;
       canvas.width = Math.max(1, Math.floor(width * dpr));
       canvas.height = Math.max(1, Math.floor(height * dpr));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -77,6 +80,8 @@ export function MatrixTrail({
 
     resize();
     window.addEventListener("resize", resize);
+    const ro = new ResizeObserver(() => resize());
+    ro.observe(container);
 
     const activateRadius = (clientX: number, clientY: number) => {
       const rect = container.getBoundingClientRect();
@@ -96,7 +101,7 @@ export function MatrixTrail({
             const cell = grid[idx];
             if (!cell) continue;
             const intensity = Math.max(0.15, 1 - dist / (radius + 0.5));
-            cell.alpha = Math.max(cell.alpha, intensity * 0.72);
+            cell.alpha = Math.max(cell.alpha, intensity * 0.85);
             cell.highlight = Math.max(cell.highlight, intensity);
             if (Math.random() < 0.45) {
               cell.char = randomChar();
@@ -110,7 +115,10 @@ export function MatrixTrail({
       activateRadius(e.clientX, e.clientY);
     };
 
-    container.addEventListener("pointermove", handlePointerMove, { passive: true });
+    const pointerTarget: EventTarget = globalPointer ? window : container;
+    pointerTarget.addEventListener("pointermove", handlePointerMove as EventListener, {
+      passive: true,
+    });
 
     let frame = 0;
     const render = () => {
@@ -120,13 +128,40 @@ export function MatrixTrail({
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
 
-      // Occasional ambient shimmer so the canvas feels alive even before hover
-      if (frame % 12 === 0 && grid.length > 0) {
-        const idx = Math.floor(Math.random() * grid.length);
-        const cell = grid[idx];
-        if (cell) {
-          cell.alpha = Math.max(cell.alpha, 0.22);
-          cell.char = randomChar();
+      // Gentle ambient shimmer & wandering glow so the canvas feels alive before hover
+      if (frame % 6 === 0 && grid.length > 0) {
+        for (let i = 0; i < 3; i++) {
+          const idx = Math.floor(Math.random() * grid.length);
+          const cell = grid[idx];
+          if (cell) {
+            cell.alpha = Math.max(cell.alpha, 0.28 + Math.random() * 0.14);
+            cell.char = randomChar();
+          }
+        }
+      }
+
+      // Soft wandering ambient ripple across the background
+      if (frame % 18 === 0 && width > 0 && height > 0) {
+        const t = frame * 0.015;
+        const wx = (0.5 + 0.36 * Math.sin(t * 0.7)) * width;
+        const wy = (0.5 + 0.32 * Math.cos(t * 0.53)) * height;
+        const centerCol = Math.floor(wx / cellSize);
+        const centerRow = Math.floor(wy / cellSize);
+        const ambientRadius = 2;
+        for (let r = centerRow - ambientRadius; r <= centerRow + ambientRadius; r++) {
+          if (r < 0 || r >= rows) continue;
+          for (let c = centerCol - ambientRadius; c <= centerCol + ambientRadius; c++) {
+            if (c < 0 || c >= cols) continue;
+            const dist = Math.hypot(c - centerCol, r - centerRow);
+            if (dist <= ambientRadius) {
+              const cell = grid[r * cols + c];
+              if (cell) {
+                const intensity = (1 - dist / (ambientRadius + 0.5)) * 0.34;
+                cell.alpha = Math.max(cell.alpha, intensity);
+                if (Math.random() < 0.35) cell.char = randomChar();
+              }
+            }
+          }
         }
       }
 
@@ -161,14 +196,20 @@ export function MatrixTrail({
     return () => {
       window.cancelAnimationFrame(animationFrameId);
       window.removeEventListener("resize", resize);
-      container.removeEventListener("pointermove", handlePointerMove);
+      ro.disconnect();
+      pointerTarget.removeEventListener("pointermove", handlePointerMove as EventListener);
     };
-  }, [cellSize, characters, color, highlightColor, backgroundColor]);
+  }, [cellSize, characters, color, highlightColor, backgroundColor, globalPointer]);
 
   return (
     <div
       ref={containerRef}
-      className={cn("relative h-full w-full overflow-hidden", className)}
+      className={cn(
+        globalPointer
+          ? "fixed inset-0 h-[100dvh] w-screen overflow-hidden pointer-events-none"
+          : "relative h-full w-full overflow-hidden",
+        className
+      )}
       style={{ backgroundColor }}
     >
       <canvas

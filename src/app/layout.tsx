@@ -5,7 +5,7 @@ import {
   Plus_Jakarta_Sans,
   Newsreader,
   IBM_Plex_Mono,
-  Marcellus,
+  El_Messiri,
 } from "next/font/google";
 import "./globals.css";
 import { LightboxProvider } from "@/components/LightboxProvider";
@@ -42,8 +42,8 @@ const plexMono = IBM_Plex_Mono({
   variable: "--font-mono",
 });
 
-const marcellus = Marcellus({
-  weight: ["400"],
+const elMessiri = El_Messiri({
+  weight: ["400", "500", "600", "700"],
   subsets: ["latin"],
   variable: "--font-marcellus",
 });
@@ -63,7 +63,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${cinzel.variable} ${cinzelDeco.variable} ${plusJakarta.variable} ${newsreader.variable} ${plexMono.variable} ${marcellus.variable}`}
+      className={`${cinzel.variable} ${cinzelDeco.variable} ${plusJakarta.variable} ${newsreader.variable} ${plexMono.variable} ${elMessiri.variable}`}
     >
       <body className="min-h-screen antialiased">
         <ThemeProvider>

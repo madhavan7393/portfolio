@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, ChevronLeft, Contrast, List, Plus, Zap } from "lucide-react";
+import { ScrollIndex } from "./kokonutui/scroll-index";
 import { useTheme } from "./ThemeProvider";
 
 export interface TocItem {
@@ -242,6 +243,15 @@ export function CaseStudyShell({
 
       {/* Main Content */}
       <main className="flex-1 min-w-0 relative">
+        <ScrollIndex
+          items={[
+            ...toc.map((t) => ({ id: t.id, num: t.num, label: t.label })),
+            ...researchItems.map((r) => ({ id: r.id, num: r.num, label: r.title })),
+          ]}
+          activeId={activeId}
+          onSelect={jumpTo}
+          accentColor={brandAccent}
+        />
         {authChecked && !unlocked && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#1F1A14]/45 backdrop-blur-md p-4">
             <div className="w-full max-w-md rounded-2xl border border-[#E6DEC9] bg-white p-7 shadow-2xl space-y-5">
