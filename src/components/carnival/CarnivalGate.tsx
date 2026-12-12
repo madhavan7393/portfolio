@@ -150,7 +150,7 @@ export function CarnivalGate({ onEnter, onCoinInsert }: CarnivalGateProps) {
                 transition={{ duration: 0.35, ease: "easeOut" }}
                 className="pointer-events-none fixed inset-x-4 bottom-16 sm:bottom-20 z-30 flex justify-center"
               >
-                <SplitFlapText text="I am not turning my head" />
+                <SplitFlapText text="You really want to start this?" />
               </motion.div>
             )}
           </AnimatePresence>

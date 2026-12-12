@@ -120,7 +120,7 @@ export default function NotFound() {
             transition={{ duration: 0.35, ease: "easeOut" }}
             className="pointer-events-none fixed inset-x-4 bottom-24 sm:bottom-28 z-30 flex justify-center"
           >
-            <SplitFlapText text="I am not turning my head" />
+            <SplitFlapText text="You really want to start this?" />
           </motion.div>
         )}
       </AnimatePresence>

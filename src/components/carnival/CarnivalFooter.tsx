@@ -38,7 +38,28 @@ export function CarnivalFooter(_props: CarnivalFooterProps) {
   const footerRef = useRef<HTMLElement>(null);
   const isInView = useInView(footerRef, { amount: 0.2 });
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const [motionEnabled, setMotionEnabled] = useState(false);
   const [githubActivity, setGithubActivity] = useState<{ data?: number[] }>({});
+
+  const requestIosMotion = async () => {
+    try {
+      const doe = window.DeviceOrientationEvent as unknown as {
+        requestPermission?: () => Promise<string>;
+      };
+      const dme = window.DeviceMotionEvent as unknown as {
+        requestPermission?: () => Promise<string>;
+      };
+      if (typeof doe?.requestPermission === "function") {
+        await doe.requestPermission();
+      }
+      if (typeof dme?.requestPermission === "function") {
+        await dme.requestPermission();
+      }
+      setMotionEnabled(true);
+    } catch {
+      // Permission dismissed
+    }
+  };
 
   useEffect(() => {
     let active = true;
@@ -65,14 +86,6 @@ export function CarnivalFooter(_props: CarnivalFooterProps) {
     <footer
       ref={footerRef}
       id="contact"
-      onTouchStart={() => {
-        const doe = window.DeviceOrientationEvent as unknown as {
-          requestPermission?: () => Promise<string>;
-        };
-        if (typeof doe?.requestPermission === "function") {
-          doe.requestPermission().catch(() => {});
-        }
-      }}
       className="relative w-full overflow-x-clip bg-transparent text-[var(--c-ink)] pt-16 sm:pt-24 pb-0 px-5 sm:px-8"
     >
       {/* Real 2D Matter.js Gravity + Bounce + Throw Physics Sandbox (Auto-Drops & Replays on Scroll) */}
@@ -201,13 +214,17 @@ export function CarnivalFooter(_props: CarnivalFooterProps) {
             </div>
           </div>
 
-          <div className="space-y-1">
+          <div className="space-y-2">
             <p className="font-mono-tech text-[11px] text-[var(--c-muted)]">
               Designed, Debated &amp; Built with AI in Google Antigravity
             </p>
-            <p className="font-mono-tech text-[10px] uppercase tracking-[0.16em] text-[var(--c-accent)]/85">
-              Experience this in Mobile
-            </p>
+            <button
+              type="button"
+              onClick={requestIosMotion}
+              className="pointer-events-auto font-mono-tech text-[10px] uppercase tracking-[0.16em] text-[var(--c-accent)]/90 hover:text-[var(--c-ink)] transition-colors cursor-pointer"
+            >
+              {motionEnabled ? "Tilt & Shake Active" : "Tap to Enable Tilt & Shake (Mobile)"}
+            </button>
           </div>
         </div>
 

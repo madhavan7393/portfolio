@@ -185,11 +185,15 @@ export function CarnivalAbout() {
                     {chapter.num}
                   </span>
                   <h3 className="font-spirax text-xl sm:text-2xl text-[var(--c-ink)]">
-                    <GlitchText>{chapter.heading}</GlitchText>
+                    <GlitchText delay={idx * 0.9} repeatDelay={3.4 + idx * 0.45}>
+                      {chapter.heading}
+                    </GlitchText>
                   </h3>
                 </div>
                 <p className="text-sm sm:text-[1.03rem] leading-[1.8] text-[var(--c-body)] pl-0 sm:pl-8">
-                  <GlitchText>{chapter.body}</GlitchText>
+                  <GlitchText delay={idx * 0.9 + 0.15} repeatDelay={3.4 + idx * 0.45}>
+                    {chapter.body}
+                  </GlitchText>
                 </p>
               </motion.article>
             ))}
