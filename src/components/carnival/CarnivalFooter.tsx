@@ -65,7 +65,7 @@ export function CarnivalFooter(_props: CarnivalFooterProps) {
     <footer
       ref={footerRef}
       id="contact"
-      className="relative w-full overflow-x-clip bg-transparent text-[var(--c-ink)] pt-16 sm:pt-24 pb-0 px-5 sm:px-8"
+      className="relative w-full overflow-x-clip bg-transparent text-[var(--c-ink)] pt-16 sm:pt-24 pb-28 sm:pb-36 px-5 sm:px-8"
     >
       {/* Real 2D Matter.js Gravity + Bounce + Throw Physics Sandbox (Auto-Drops & Replays on Scroll) */}
       <FallingPropsPhysics items={FALLING_PROPS} active={isInView} />
