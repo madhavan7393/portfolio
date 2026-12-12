@@ -432,10 +432,23 @@ export function PaintingHomeClient() {
   const peekTrackRef = useRef<HTMLDivElement>(null);
   const glyphGroupRef = useRef<HTMLDivElement>(null);
   const sanctuaryStageRef = useRef<HTMLDivElement>(null);
+  const lanternRef = useRef<HTMLDivElement>(null);
   const splashPointerDownRef = useRef<{ x: number; y: number } | null>(null);
 
   const [sanctuaryRevealed, setSanctuaryRevealed] = useState(false);
+  const [redDoorMode, setRedDoorMode] = useState(false);
   const [githubActivity, setGithubActivity] = useState<{ data?: number[]; endDate?: string }>({});
+
+  useEffect(() => {
+    if (!sanctuaryRevealed || !redDoorMode) return;
+    const handleMove = (e: PointerEvent) => {
+      if (!lanternRef.current) return;
+      lanternRef.current.style.setProperty("--lx", `${e.clientX}px`);
+      lanternRef.current.style.setProperty("--ly", `${e.clientY}px`);
+    };
+    window.addEventListener("pointermove", handleMove, { passive: true });
+    return () => window.removeEventListener("pointermove", handleMove);
+  }, [sanctuaryRevealed, redDoorMode]);
 
   useEffect(() => {
     let active = true;
@@ -778,17 +791,29 @@ export function PaintingHomeClient() {
     <div
       id="top"
       ref={rootRef}
+      data-further={redDoorMode ? "true" : "false"}
       className={`painting-shell font-jakarta selection:bg-[#9A3F1B]/15 selection:text-[#1F1A14] ${sanctuaryRevealed ? "" : "h-[100dvh] overflow-hidden"
         }`}
     >
       {sanctuaryRevealed && (
         <MatrixTrail
           globalPointer
-          color="#B38332"
-          highlightColor="#7A4B0E"
+          color={redDoorMode ? "#B91C1C" : "#B38332"}
+          highlightColor={redDoorMode ? "#F87171" : "#7A4B0E"}
           backgroundColor="transparent"
           cellSize={22}
           className="z-[2]"
+        />
+      )}
+      {sanctuaryRevealed && redDoorMode && (
+        <div
+          ref={lanternRef}
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-0 z-[3] transition-opacity duration-500"
+          style={{
+            background:
+              "radial-gradient(400px circle at var(--lx, 50%) var(--ly, 42%), rgba(185, 28, 28, 0.22), rgba(11, 7, 8, 0.35) 55%, rgba(6, 3, 4, 0.68) 100%)",
+          }}
         />
       )}
       {/* Fixed Hieroglyph Navigation Bar — appears cleanly once the sandstone plinth explodes into the Sanctuary */}
@@ -925,15 +950,15 @@ export function PaintingHomeClient() {
         <div
           ref={sanctuaryStageRef}
           aria-hidden={!sanctuaryRevealed}
-          className={`relative z-30 w-full min-h-[100dvh] pt-28 pb-14 md:pt-36 md:pb-12 flex items-center will-change-[clip-path,opacity] ${sanctuaryRevealed
+          className={`relative z-30 w-full min-h-[100dvh] pt-24 pb-10 md:pt-28 md:pb-10 flex items-center will-change-[clip-path,opacity] ${sanctuaryRevealed
             ? "opacity-100 pointer-events-auto bg-transparent"
             : "opacity-0 pointer-events-none bg-[#F2ECE1]"
             }`}
         >
           <div className="relative z-10 w-full max-w-7xl mx-auto px-5 sm:px-8">
-            <div className="max-w-6xl mx-auto text-center space-y-7 sm:space-y-9">
+            <div className="max-w-6xl mx-auto text-center space-y-5 sm:space-y-6">
               <div data-hero-beat="headline">
-                <h1 className="font-marcellus flex flex-col items-center gap-1.5 sm:gap-2 text-[clamp(2.85rem,6.4vw,5.4rem)] leading-[1.02] tracking-[-0.025em] text-[#1F1A14] text-center">
+                <h1 className="font-marcellus flex flex-col items-center gap-1 sm:gap-1.5 text-[clamp(2.5rem,5.4vw,4.5rem)] leading-[1.02] tracking-[-0.025em] text-[#1F1A14] text-center">
                   <span className="block">I&apos;m Madhavan,</span>
                   <span className="flex justify-center w-full text-[#9A3F1B]">
                     <DynamicText
@@ -944,34 +969,107 @@ export function PaintingHomeClient() {
                         "Senior UX Designer",
                       ]}
                       interval={2400}
-                      className="!font-marcellus !text-[clamp(3.25rem,7.8vw,6.85rem)] !leading-[1.0] !tracking-[-0.03em] !text-[#9A3F1B] text-center"
+                      className="!font-marcellus !text-[clamp(2.85rem,6.8vw,5.75rem)] !leading-[1.0] !tracking-[-0.03em] !text-[#9A3F1B] text-center"
                     />
                   </span>
                   <span className="block">crafting experiences.</span>
                 </h1>
               </div>
 
-              <div data-hero-beat="cta">
+              <div data-hero-beat="cta" className="space-y-6">
                 <GlitchText
                   as="p"
                   text="7 years of shipping products across Therapy Management, E-Learning, POS, AI Products and government products—bridging business strategy with user-centric research to drive impactful solutions."
                   trigger="idle"
                   intensity="subtle"
-                  accent="#1E3A5F"
-                  className="font-jakarta text-base sm:text-[1.25rem] leading-[1.68] !text-[#453D32] max-w-[60ch] mx-auto text-center block"
+                  accent={redDoorMode ? "#EF4444" : "#1E3A5F"}
+                  className="font-jakarta text-sm sm:text-[1.125rem] leading-[1.65] !text-[#453D32] max-w-[58ch] mx-auto text-center block"
                 />
+
+                {/* Lynn Fisher-inspired Egyptian Playbill Index */}
+                <nav
+                  aria-label="Portfolio index"
+                  className="max-w-md mx-auto pt-1 space-y-1.5 text-left"
+                >
+                  {[
+                    { label: "WORK (06)", roman: "I", href: "#work", external: false },
+                    { label: "ABOUT ME", roman: "II", href: "#about", external: false },
+                    { label: "HOW I WORK", roman: "III", href: "#faq", external: false },
+                    { label: "CONTACT", roman: "IV", href: "#contact", external: false },
+                    {
+                      label: "RESUME PDF",
+                      roman: "V",
+                      href: "/Madhavan_Chandran_Resume.pdf",
+                      external: true,
+                    },
+                  ].map((entry) => (
+                    <a
+                      key={entry.roman}
+                      href={entry.href}
+                      target={entry.external ? "_blank" : undefined}
+                      rel={entry.external ? "noopener noreferrer" : undefined}
+                      className="group/idx paint-focus flex items-baseline gap-2.5 py-0.5 font-mono-tech text-[11px] sm:text-xs tracking-[0.2em] uppercase text-[#453D32] transition-colors hover:text-[#9A3F1B]"
+                    >
+                      <span className="shrink-0 transition-transform duration-200 group-hover/idx:translate-x-1">
+                        {entry.label}
+                      </span>
+                      <span
+                        aria-hidden="true"
+                        className="flex-1 border-b border-dotted border-[#BCAE92]/80 transition-colors group-hover/idx:border-[#9A3F1B]"
+                      />
+                      <span className="shrink-0 font-marcellus text-xs sm:text-sm tracking-[0.14em] text-[#9A3F1B]">
+                        {entry.roman}
+                      </span>
+                    </a>
+                  ))}
+                </nav>
+
+                {/* Secret Red-Door / "The Further" Dial (inspired by lynnandtonic.com + Insidious) */}
+                <div className="pt-2 flex flex-col items-center gap-2">
+                  <span className="font-mono-tech text-[10px] uppercase tracking-[0.22em] text-[#786B59]">
+                    {redDoorMode ? "THE FURTHER · ACTIVE" : "v.MMXXVI"}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setRedDoorMode((v) => !v)}
+                    aria-pressed={redDoorMode}
+                    aria-label={
+                      redDoorMode
+                        ? "Exit The Further dark mode"
+                        : "Enter The Further Red-Door dark mode"
+                    }
+                    title={redDoorMode ? "Return to Limestone" : "Open The Red Door"}
+                    className={`group/dial paint-focus relative inline-flex h-9 w-9 items-center justify-center rounded-full border transition-all duration-300 cursor-pointer ${
+                      redDoorMode
+                        ? "border-[#EF4444] bg-[#7F1D1D] text-[#FEE2E2] shadow-[0_0_24px_rgba(239,68,68,0.65)] scale-105"
+                        : "border-[#9A3F1B]/50 bg-[#FAF7F2] text-[#9A3F1B] shadow-[0_6px_18px_rgba(154,63,27,0.18)] hover:scale-110 hover:border-[#9A3F1B]"
+                    }`}
+                  >
+                    <span
+                      className={`block h-3.5 w-2.5 rounded-t-[2px] border-[1.5px] transition-colors ${
+                        redDoorMode
+                          ? "border-[#FEE2E2] bg-[#EF4444]"
+                          : "border-[#9A3F1B] bg-[#9A3F1B]/15 group-hover/dial:bg-[#9A3F1B]"
+                      }`}
+                    />
+                  </button>
+                  <span className="font-mono-tech text-[9.5px] uppercase tracking-[0.2em] text-[#786B59]">
+                    {redDoorMode ? "Close the red door" : "Open the red door"}
+                  </span>
+                </div>
               </div>
             </div>
           </div>
 
-          {/* Active Sun Atmosphere Layer: Darker Sunburst Rays + Faster Darker Gold Dust */}
+          {/* Active Sun Atmosphere Layer: Sunburst Rays (gold or Red-Door crimson) + Dust Motes */}
           <div className="absolute inset-0 pointer-events-none select-none overflow-hidden z-[5]" aria-hidden="true">
             <div className="absolute -top-[450px] left-1/2 -translate-x-1/2 w-[900px] h-[900px] opacity-65">
               <div
-                className="hero-sunburst-rays w-full h-full"
+                className="hero-sunburst-rays w-full h-full transition-all duration-500"
                 style={{
-                  background:
-                    "repeating-conic-gradient(from 0deg, rgba(168,118,32,0.26) 0deg 6deg, transparent 6deg 18deg)",
+                  background: redDoorMode
+                    ? "repeating-conic-gradient(from 0deg, rgba(220,38,38,0.24) 0deg 6deg, transparent 6deg 18deg)"
+                    : "repeating-conic-gradient(from 0deg, rgba(168,118,32,0.26) 0deg 6deg, transparent 6deg 18deg)",
                   maskImage: "radial-gradient(circle at center, rgba(0,0,0,0.9) 0%, transparent 64%)",
                   WebkitMaskImage: "radial-gradient(circle at center, rgba(0,0,0,0.9) 0%, transparent 64%)",
                 }}

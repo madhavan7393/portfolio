@@ -1,0 +1,173 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { AnimatePresence, motion } from "motion/react";
+import { SplitFlapText } from "@/components/carnival/SplitFlapText";
+
+export default function NotFound() {
+  const router = useRouter();
+  const [mode, setMode] = useState<"default" | "music" | "silent">("default");
+  const [playingCrank, setPlayingCrank] = useState(false);
+  const [fadingOut, setFadingOut] = useState(false);
+  const [headHovered, setHeadHovered] = useState(false);
+
+  useEffect(() => {
+    if (!headHovered) return;
+    const t = window.setTimeout(() => setHeadHovered(false), 2600);
+    return () => window.clearTimeout(t);
+  }, [headHovered]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const msg = sessionStorage.getItem("carnival_404_msg");
+    if (msg === "music" || msg === "silent") {
+      setMode(msg);
+      sessionStorage.removeItem("carnival_404_msg");
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!playingCrank) return;
+    const t = window.setTimeout(() => {
+      setFadingOut(true);
+    }, 4500);
+    return () => window.clearTimeout(t);
+  }, [playingCrank]);
+
+  useEffect(() => {
+    if (!fadingOut) return;
+    const t = window.setTimeout(() => {
+      router.push("/#top");
+    }, 550);
+    return () => window.clearTimeout(t);
+  }, [fadingOut, router]);
+
+  return (
+    <main
+      onClick={() => {
+        if (!playingCrank) setPlayingCrank(true);
+      }}
+      role="button"
+      tabIndex={0}
+      aria-label="Return to homepage"
+      onKeyDown={(e) => {
+        if ((e.key === "Enter" || e.key === " ") && !playingCrank) {
+          setPlayingCrank(true);
+        }
+      }}
+      className="relative flex min-h-[100dvh] w-full flex-col items-center justify-between overflow-hidden bg-[#060505] text-[#EAE0D2] px-5 py-8 sm:py-10 select-none cursor-pointer"
+    >
+      {playingCrank && (
+        <motion.div
+          initial={{ opacity: 0, scale: 1.24 }}
+          animate={{ opacity: 1, scale: 1.36 }}
+          transition={{
+            opacity: { duration: 0.45, ease: "easeOut" },
+            scale: { duration: 4.8, ease: [0.22, 1, 0.36, 1] },
+          }}
+          className="fixed inset-0 z-50 overflow-hidden bg-[#060505]"
+        >
+          <video
+            src="/assets/carnival/booth-crank-open1.mp4"
+            autoPlay
+            playsInline
+            onEnded={() => setFadingOut(true)}
+            className="h-full w-full object-cover"
+          />
+          <motion.div
+            aria-hidden="true"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: fadingOut ? 1 : 0 }}
+            transition={{ duration: 0.55, ease: "easeInOut" }}
+            className="pointer-events-none absolute inset-0 bg-[#060505]"
+          />
+        </motion.div>
+      )}
+      {/* Background: Exact 1st Page Automaton Booth Stage (16:9 locked, watermark cropped out) */}
+      <div className="absolute inset-0 z-0 flex items-center justify-center overflow-hidden">
+        <div className="relative min-w-full min-h-full aspect-video shrink-0 scale-[1.14]">
+          <img
+            src="/assets/carnival/videoboothbg.webp"
+            alt=""
+            className="pointer-events-none h-full w-full object-cover"
+          />
+
+          {/* Looping Automaton Inside the Booth Window (Hover triggers Split-Flap Ouija Message) */}
+          <div
+            onMouseEnter={() => setHeadHovered(true)}
+            onMouseLeave={() => setHeadHovered(false)}
+            className="absolute left-[45.7%] top-[39.1%] w-[8.2%] h-[23.1%] overflow-hidden rounded-[2px] bg-[#080505] shadow-[inset_0_0_16px_rgba(0,0,0,0.92)]"
+          >
+            <video
+              src="/assets/carnival/automaton-idle.mp4"
+              autoPlay
+              loop
+              muted
+              playsInline
+              className="pointer-events-none h-full w-full object-cover object-top scale-[1.45]"
+            />
+          </div>
+        </div>
+      </div>
+
+      <AnimatePresence>
+        {headHovered && !playingCrank && (
+          <motion.div
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.35, ease: "easeOut" }}
+            className="pointer-events-none fixed inset-x-4 bottom-24 sm:bottom-28 z-30 flex justify-center"
+          >
+            <SplitFlapText text="I am not turning my head" />
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Vignette: Darkens ceiling & lower floor cleanly while leaving Automaton clear */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-[1]"
+        style={{
+          background:
+            "radial-gradient(ellipse 68% 42% at 50% 44%, transparent 22%, rgba(6,5,5,0.58) 72%, rgba(5,4,4,0.96) 100%), linear-gradient(180deg, rgba(6,5,5,0.88) 0%, rgba(6,5,5,0.16) 28%, rgba(6,5,5,0.12) 55%, rgba(6,5,5,0.88) 78%, rgba(5,4,4,0.98) 100%)",
+        }}
+      />
+
+      {/* Top: '?' + '404' (Hidden in silent Automaton room mode) */}
+      {mode !== "silent" ? (
+        <header className="relative z-10 flex flex-col items-center text-center">
+          <span className="font-rye text-sm text-[#EE2B24] opacity-90">?</span>
+          <h1 className="mt-1 font-spirax text-[clamp(3rem,6vw,4.75rem)] leading-none tracking-[0.06em] text-[#EE2B24] drop-shadow-[0_0_26px_rgba(238,43,36,0.45)]">
+            404
+          </h1>
+        </header>
+      ) : (
+        <div aria-hidden="true" />
+      )}
+
+      {/* Center spacer keeps the Automaton head unobstructed */}
+      <div aria-hidden="true" className="min-h-[34vh] sm:min-h-[38vh]" />
+
+      {/* Bottom: Single-Line Whisper Across All Screens (Hidden in silent mode) */}
+      {mode !== "silent" ? (
+        <p className="relative z-10 whitespace-nowrap text-center font-spirax text-[clamp(0.88rem,3.1vw,1.8rem)] leading-[1.38] text-[#EE2B24] drop-shadow-[0_4px_18px_rgba(0,0,0,0.96)]">
+          {mode === "music" ? (
+            <>
+              <span className="font-rye text-[1.4em] leading-none align-baseline mr-0.5">Y</span>
+              ou really think you can avoid my music?
+            </>
+          ) : (
+            <>
+              <span className="font-rye text-[1.4em] leading-none align-baseline mr-0.5">H</span>
+              allucinating? You aren&apos;t supposed to be here.
+            </>
+          )}
+        </p>
+      ) : (
+        <div aria-hidden="true" />
+      )}
+    </main>
+  );
+}

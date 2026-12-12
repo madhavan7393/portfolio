@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, ChevronLeft, Contrast, List, Plus, Zap } from "lucide-react";
 import { ScrollIndex } from "./kokonutui/scroll-index";
+import { HorrorCharacterSwap } from "@/components/carnival/HorrorCharacterSwap";
 import { useTheme } from "./ThemeProvider";
 
 export interface TocItem {
@@ -146,88 +147,88 @@ export function CaseStudyShell({
             </Link>
           </div>
 
-            <div className="mb-7 pb-5 border-b border-[var(--border)]">
-              <p className="font-serif-display text-2xl text-[var(--fg)]">
-                {projectTitle}
-              </p>
-              <p className="font-mono-tech text-[10px] tracking-[0.14em] uppercase text-[var(--fg-muted)] mt-1">
-                {projectSub}
-              </p>
-            </div>
+          <div className="mb-7 pb-5 border-b border-[var(--border)]">
+            <p className="font-serif-display text-2xl text-[var(--fg)]">
+              {projectTitle}
+            </p>
+            <p className="font-mono-tech text-[10px] tracking-[0.14em] uppercase text-[var(--fg-muted)] mt-1">
+              {projectSub}
+            </p>
+          </div>
 
-            <nav aria-label="Case study index" className="space-y-1">
-              {toc.map((item) => {
-                const isActive = activeId === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => jumpTo(item.id)}
-                    className={`w-full text-left flex items-center gap-2.5 py-1.5 pl-3 text-xs border-l-2 transition cursor-pointer ${isActive
-                      ? "border-[var(--accent)] font-semibold text-[var(--fg)]"
-                      : "border-transparent text-[var(--fg-muted)] hover:text-[var(--fg)]"
-                      }`}
-                  >
-                    <span className="font-mono-tech text-[10px] text-[var(--accent)]">
-                      {item.num}
-                    </span>
-                    <span className="truncate">{item.label}</span>
-                  </button>
-                );
-              })}
-            </nav>
-
-            {researchItems.length > 0 && (
-              <div className="mt-7 pt-5 border-t border-[var(--border)]">
+          <nav aria-label="Case study index" className="space-y-1">
+            {toc.map((item) => {
+              const isActive = activeId === item.id;
+              return (
                 <button
+                  key={item.id}
                   type="button"
-                  onClick={() => setResearchOpen((v) => !v)}
-                  className="w-full flex items-center justify-between font-mono-tech text-[10px] tracking-[0.14em] uppercase text-[var(--fg-muted)] hover:text-[var(--fg)] transition cursor-pointer"
+                  onClick={() => jumpTo(item.id)}
+                  className={`w-full text-left flex items-center gap-2.5 py-1.5 pl-3 text-xs border-l-2 transition cursor-pointer ${isActive
+                    ? "border-[var(--accent)] font-semibold text-[var(--fg)]"
+                    : "border-transparent text-[var(--fg-muted)] hover:text-[var(--fg)]"
+                    }`}
                 >
-                  <span>Research &amp; Process</span>
-                  <Plus
-                    className={`w-3.5 h-3.5 transition-transform duration-200 ${researchOpen ? "rotate-45 text-[var(--accent)]" : ""
-                      }`}
-                  />
+                  <span className="font-mono-tech text-[10px] text-[var(--accent)]">
+                    {item.num}
+                  </span>
+                  <span className="truncate">{item.label}</span>
                 </button>
-                {researchOpen && (
-                  <div className="mt-3 space-y-1.5 pl-3 border-l border-[var(--border)]">
-                    {researchItems.map((item) => {
-                      const isActive = activeId === item.id;
-                      return (
-                        <button
-                          key={item.id}
-                          type="button"
-                          onClick={() => jumpTo(item.id)}
-                          className={`w-full text-left flex items-center gap-2 py-1 text-xs transition cursor-pointer ${isActive
-                            ? "text-[var(--fg)] font-semibold"
-                            : "text-[var(--fg-muted)] hover:text-[var(--fg)]"
-                            }`}
-                        >
-                          <span className="font-mono-tech text-[10px] text-[var(--accent)]">
-                            {item.num}
-                          </span>
-                          <span className="truncate">{item.title}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
+              );
+            })}
+          </nav>
 
-          <div className="pt-5 border-t border-[var(--border)] space-y-2">
-            <a
-              href="/Madhavan_Chandran_Resume.pdf"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="block font-mono-tech text-[10px] tracking-[0.14em] uppercase text-[var(--fg-muted)] hover:text-[var(--accent)] transition"
-            >
-              CV / Résumé PDF ↗
-            </a>
-          </div>
-        </aside>
+          {researchItems.length > 0 && (
+            <div className="mt-7 pt-5 border-t border-[var(--border)]">
+              <button
+                type="button"
+                onClick={() => setResearchOpen((v) => !v)}
+                className="w-full flex items-center justify-between font-mono-tech text-[10px] tracking-[0.14em] uppercase text-[var(--fg-muted)] hover:text-[var(--fg)] transition cursor-pointer"
+              >
+                <span>Research &amp; Process</span>
+                <Plus
+                  className={`w-3.5 h-3.5 transition-transform duration-200 ${researchOpen ? "rotate-45 text-[var(--accent)]" : ""
+                    }`}
+                />
+              </button>
+              {researchOpen && (
+                <div className="mt-3 space-y-1.5 pl-3 border-l border-[var(--border)]">
+                  {researchItems.map((item) => {
+                    const isActive = activeId === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => jumpTo(item.id)}
+                        className={`w-full text-left flex items-center gap-2 py-1 text-xs transition cursor-pointer ${isActive
+                          ? "text-[var(--fg)] font-semibold"
+                          : "text-[var(--fg-muted)] hover:text-[var(--fg)]"
+                          }`}
+                      >
+                        <span className="font-mono-tech text-[10px] text-[var(--accent)]">
+                          {item.num}
+                        </span>
+                        <span className="truncate">{item.title}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
+        <div className="pt-5 border-t border-[var(--border)] space-y-2">
+          <a
+            href="/Madhavan_Chandran_Resume.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="block font-mono-tech text-[10px] tracking-[0.14em] uppercase text-[var(--fg-muted)] hover:text-[var(--accent)] transition"
+          >
+            CV / Résumé PDF ↗
+          </a>
+        </div>
+      </aside>
 
       {/* Mobile Sticky Top Header */}
       <div className="lg:hidden sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--glass)] backdrop-blur-md px-4 py-3 flex items-center justify-between gap-2">
@@ -253,60 +254,76 @@ export function CaseStudyShell({
           accentColor={brandAccent}
         />
         {authChecked && !unlocked && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#1F1A14]/45 backdrop-blur-md p-4">
-            <div className="w-full max-w-md rounded-2xl border border-[#E6DEC9] bg-white p-7 shadow-2xl space-y-5">
-              <div className="space-y-1.5">
-                <p className="font-mono-tech text-[10px] uppercase tracking-[0.18em] text-[#9A3F1B]">
-                  Protected Case Study
-                </p>
-                <h2 className="text-2xl font-semibold text-[#1F1A14]">{projectTitle}</h2>
-                <p className="text-sm text-[#5C5245]">
-                  Enter the password to view this case study. Once unlocked, all case studies
-                  remain open for your session.
-                </p>
-              </div>
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  if (passwordInput.trim() === "free") {
-                    sessionStorage.setItem("case_study_unlocked", "1");
-                    setUnlocked(true);
-                    setPasswordError("");
-                  } else {
-                    setPasswordError("Incorrect password. Please try again.");
-                  }
-                }}
-                className="space-y-3"
-              >
-                <input
-                  type="password"
-                  value={passwordInput}
-                  onChange={(e) => {
-                    setPasswordInput(e.target.value);
-                    if (passwordError) setPasswordError("");
-                  }}
-                  placeholder="Enter password"
-                  autoFocus
-                  className="w-full rounded-xl border border-[#D0C5AE] bg-[#FAF8F4] px-4 py-2.5 text-sm text-[#1F1A14] outline-none focus:border-[#9A3F1B]"
-                />
-                {passwordError && <p className="text-xs text-rose-600">{passwordError}</p>}
-                <div className="flex items-center justify-between gap-3 pt-1">
-                  <Link
-                    href="/#work"
-                    className="px-4 py-2 rounded-xl border border-[#D0C5AE] text-xs font-medium text-[#5C5245] hover:text-[#1F1A14] transition"
-                  >
-                    Back
-                  </Link>
-                  <button
-                    type="submit"
-                    className="px-5 py-2 rounded-xl bg-[#9A3F1B] text-white text-xs font-semibold hover:bg-[#7F3315] transition cursor-pointer"
-                  >
-                    Unlock Case Study
-                  </button>
+          <>
+            <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#080808]/85 backdrop-blur-md p-4">
+              <div className="relative z-10 w-full max-w-md rounded-2xl border border-[#3B1E1E] bg-[#0B0808]/95 p-7 shadow-[0_32px_90px_rgba(0,0,0,0.96)] space-y-5">
+                <div className="space-y-2">
+                  <p className="font-rye text-[11px] uppercase tracking-[0.22em] text-[#FF2E26]">
+                    Protected Case Study
+                  </p>
+                  <h2 className="font-spirax text-3xl leading-[1.12] text-white">{projectTitle}</h2>
+                  <p className="text-sm leading-[1.65] text-[#E4E4E7]">
+                    Enter the password to view this case study. Once unlocked, all case studies
+                    remain open for your session.
+                  </p>
                 </div>
-              </form>
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    if (passwordInput.trim() === "free") {
+                      sessionStorage.setItem("case_study_unlocked", "1");
+                      setUnlocked(true);
+                      setPasswordError("");
+                    } else {
+                      setPasswordError("Incorrect password. Please try again.");
+                    }
+                  }}
+                  className="space-y-3"
+                >
+                  <input
+                    type="password"
+                    value={passwordInput}
+                    onChange={(e) => {
+                      setPasswordInput(e.target.value);
+                      if (passwordError) setPasswordError("");
+                    }}
+                    placeholder="Enter password"
+                    autoFocus
+                    className="w-full rounded-xl border border-[#3B1E1E] bg-[#140D0D] px-4 py-2.5 text-sm text-white placeholder:text-[#7F7575] outline-none focus:border-[#FF2E26] transition-colors"
+                  />
+                  {passwordError && (
+                    <p className="font-mono-tech text-xs text-[#FF2E26]">{passwordError}</p>
+                  )}
+                  <div className="flex items-center justify-between gap-3 pt-1">
+                    <Link
+                      href="/#booths"
+                      className="px-4 py-2 rounded-full border border-[#3B1E1E] font-mono-tech text-[11px] uppercase tracking-[0.14em] text-[#A1A1AA] hover:text-white hover:border-[#FF2E26]/60 transition-colors"
+                    >
+                      Back
+                    </Link>
+                    <button
+                      type="submit"
+                      className="px-5 py-2 rounded-full bg-[#DC2626] text-white font-mono-tech text-[11px] uppercase tracking-[0.14em] font-semibold hover:bg-[#FF2E26] transition-colors cursor-pointer"
+                    >
+                      Unlock Case Study
+                    </button>
+                  </div>
+                </form>
+              </div>
             </div>
-          </div>
+
+            {/* Character 7: Appears at Bottom-Right Screen Edge ONLY When Wrong Password Is Entered */}
+            {passwordError && (
+              <div className="fixed bottom-0 right-2 md:right-4 lg:right-10 z-[60] w-44 sm:w-52 md:w-[420px] lg:w-[560px] pointer-events-none">
+                <img
+                  src="/assets/carnival/characterhover7.webp"
+                  alt=""
+                  aria-hidden="true"
+                  className="w-full h-auto object-contain drop-shadow-[0_0_28px_rgba(255,46,38,0.5)]"
+                />
+              </div>
+            )}
+          </>
         )}
 
         {/* 30s Brief Overlay */}

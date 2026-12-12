@@ -93,6 +93,18 @@ body {
   font-family: var(--font-marcellus), Georgia, serif;
 }
 
+.font-averia {
+  font-family: var(--font-averia), Georgia, serif;
+}
+
+.font-spirax {
+  font-family: var(--font-im-fell), Georgia, serif;
+}
+
+.font-rye {
+  font-family: var(--font-special-elite), Georgia, serif;
+}
+
 .trustt-badge {
   display: inline-flex;
   align-items: center;

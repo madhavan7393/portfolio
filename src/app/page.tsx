@@ -1,6 +1,6 @@
 import React from "react";
-import { PaintingHomeClient } from "@/components/PaintingHomeClient";
+import { CarnivalHomeClient } from "@/components/carnival/CarnivalHomeClient";
 
 export default function HomePage() {
-  return <PaintingHomeClient />;
+  return <CarnivalHomeClient />;
 }
