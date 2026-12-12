@@ -11,7 +11,7 @@ const ABOUT_CHAPTERS = [
   {
     num: "01",
     heading: "The Architect",
-    body: "I’m Madhavan, a Senior Product Designer with 7+ years of experience shipping 0→1 platforms and modernizing complex legacy software across HealthTech (Māvanta), State AgriCommerce (TNAU), Ed-Tech (Skill-Lync), and Retail POS (QueueBuster).",
+    body: "I’m Madhavan, a Senior Product Designer with 7+ years of experience shipping 0→1 platforms and modernizing complex legacy software. Designed HealthTech (Māvanta), State AgriCommerce (TNAU), Ed-Tech (Skill-Lync), and Retail POS (QueueBuster).",
   },
   {
     num: "02",

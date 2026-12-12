@@ -1,13 +1,11 @@
 "use client";
 
 import React, { useRef } from "react";
-import Link from "next/link";
 import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
-import { ArrowUpRight } from "lucide-react";
 import { CARNIVAL_PROJECTS, type CarnivalProject } from "@/data/carnival-projects";
 import { TvBroadcastScreen } from "@/components/carnival/TvBroadcastScreen";
 
-/** Desktop: Full-Viewport 100vw × 100dvh Theater Booth (alternating TV Noise / Color Bands at rest) */
+/** Desktop: Full-Viewport 100vw × 100dvh Theater Booth (alternating TV Noise / Color Bands, No Entry) */
 function FullscreenCarnivalBooth({
   project,
   tvMode,
@@ -16,10 +14,7 @@ function FullscreenCarnivalBooth({
   tvMode: "noise" | "bands";
 }) {
   return (
-    <Link
-      href={project.href}
-      className="group relative block w-screen h-[100dvh] shrink-0 overflow-hidden select-none focus:outline-none"
-    >
+    <div className="group relative block w-screen h-[100dvh] shrink-0 overflow-hidden select-none">
       <img
         src="/assets/carnival/theater-booth.webp"
         alt=""
@@ -72,9 +67,8 @@ function FullscreenCarnivalBooth({
               ))}
             </div>
 
-            <span className="shrink-0 inline-flex items-center gap-1.5 rounded-full bg-[var(--c-btn)] px-4 py-2 font-mono-tech text-[10px] lg:text-[11px] uppercase tracking-[0.14em] text-[#FAF7F2] transition-colors group-hover:bg-[var(--c-accent)] whitespace-nowrap">
-              Admit One
-              <ArrowUpRight className="h-3.5 w-3.5" />
+            <span className="shrink-0 inline-flex items-center rounded-full bg-[var(--c-btn)] px-4 py-2 font-mono-tech text-[10px] lg:text-[11px] uppercase tracking-[0.14em] text-[#FAF7F2] whitespace-nowrap">
+              No Entry
             </span>
           </div>
         </div>
@@ -88,7 +82,7 @@ function FullscreenCarnivalBooth({
           />
         </div>
       </div>
-    </Link>
+    </div>
   );
 }
 
@@ -101,10 +95,7 @@ function MobileFullscreenCarnivalBooth({
   tvMode: "noise" | "bands";
 }) {
   return (
-    <Link
-      href={project.href}
-      className="group relative block w-full h-[100dvh] shrink-0 overflow-hidden bg-[#080606] select-none focus:outline-none"
-    >
+    <div className="group relative block w-full h-[100dvh] shrink-0 overflow-hidden bg-[#080606] select-none">
       <div
         className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
         style={{
@@ -170,14 +161,13 @@ function MobileFullscreenCarnivalBooth({
             <span className="font-mono-tech text-[9px] uppercase tracking-[0.14em] text-[var(--c-muted)] whitespace-nowrap shrink-0">
               Case Study {project.num}
             </span>
-            <span className="inline-flex items-center gap-1 rounded-full bg-[var(--c-btn)] px-3 py-1 font-mono-tech text-[9.5px] uppercase tracking-[0.12em] text-[#FAF7F2] whitespace-nowrap shrink-0 group-hover:bg-[var(--c-accent)] transition-colors">
-              Admit One
-              <ArrowUpRight className="h-3 w-3 shrink-0" />
+            <span className="inline-flex items-center rounded-full bg-[var(--c-btn)] px-3 py-1 font-mono-tech text-[9.5px] uppercase tracking-[0.12em] text-[#FAF7F2] whitespace-nowrap shrink-0">
+              No Entry
             </span>
           </div>
         </div>
       </div>
-    </Link>
+    </div>
   );
 }
 

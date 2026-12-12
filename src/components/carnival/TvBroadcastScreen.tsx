@@ -87,10 +87,10 @@ export function TvBroadcastScreen({
         />
       )}
 
-      {/* Resting TV Signal Layer: Clears away ONLY when hovering over the screen itself */}
+      {/* Permanent TV Signal Layer: Noise & Color Bands always active */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-10 opacity-100 transition-opacity duration-200 ease-out group-hover/tv:opacity-0"
+        className="pointer-events-none absolute inset-0 z-10 opacity-100"
       >
         {/* Even Acts: SMPTE Broadcast Color Bands */}
         {mode === "bands" && (
