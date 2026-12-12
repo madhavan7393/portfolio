@@ -50,13 +50,6 @@ export function FallingPropsPhysics({ items, active }: FallingPropsPhysicsProps)
       height * 3,
       { isStatic: true }
     );
-    const topWall = Matter.Bodies.rectangle(
-      width / 2,
-      -wallThickness / 2,
-      width + 200,
-      wallThickness,
-      { isStatic: true, restitution: 0.45, friction: 0.6 }
-    );
     const rightWall = Matter.Bodies.rectangle(
       width + wallThickness / 2,
       height / 2,
@@ -103,19 +96,13 @@ export function FallingPropsPhysics({ items, active }: FallingPropsPhysicsProps)
       },
     });
 
-    Matter.World.add(engine.world, [floor, topWall, leftWall, rightWall, ...bodies, mouseConstraint]);
+    Matter.World.add(engine.world, [floor, leftWall, rightWall, ...bodies, mouseConstraint]);
 
-    // Mobile gyroscope tilt (left/right + top/bottom gravity) & shake-to-bounce
+    // Android gyroscope tilt (left/right gravity) & shake-to-bounce
     const handleOrientation = (e: DeviceOrientationEvent) => {
-      if (e.gamma != null) {
-        const clampedX = Math.max(-45, Math.min(45, e.gamma));
-        engine.gravity.x = clampedX / 32;
-      }
-      if (e.beta != null) {
-        // Upright phone (~45..90deg) = +1.05 down; tilted upside-down (< 0deg or > 135deg) = -1.05 up
-        const clampedY = Math.max(-45, Math.min(45, e.beta - 25));
-        engine.gravity.y = clampedY / 32;
-      }
+      if (e.gamma == null) return;
+      const clamped = Math.max(-45, Math.min(45, e.gamma));
+      engine.gravity.x = clamped / 32;
     };
 
     let lastShake = 0;

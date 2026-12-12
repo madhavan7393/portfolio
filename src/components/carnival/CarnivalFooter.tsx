@@ -38,28 +38,7 @@ export function CarnivalFooter(_props: CarnivalFooterProps) {
   const footerRef = useRef<HTMLElement>(null);
   const isInView = useInView(footerRef, { amount: 0.2 });
   const [copiedEmail, setCopiedEmail] = useState(false);
-  const [motionEnabled, setMotionEnabled] = useState(false);
   const [githubActivity, setGithubActivity] = useState<{ data?: number[] }>({});
-
-  const requestIosMotion = async () => {
-    try {
-      const doe = window.DeviceOrientationEvent as unknown as {
-        requestPermission?: () => Promise<string>;
-      };
-      const dme = window.DeviceMotionEvent as unknown as {
-        requestPermission?: () => Promise<string>;
-      };
-      if (typeof doe?.requestPermission === "function") {
-        await doe.requestPermission();
-      }
-      if (typeof dme?.requestPermission === "function") {
-        await dme.requestPermission();
-      }
-      setMotionEnabled(true);
-    } catch {
-      // Permission dismissed
-    }
-  };
 
   useEffect(() => {
     let active = true;
@@ -214,18 +193,9 @@ export function CarnivalFooter(_props: CarnivalFooterProps) {
             </div>
           </div>
 
-          <div className="space-y-2">
-            <p className="font-mono-tech text-[11px] text-[var(--c-muted)]">
-              Designed, Debated &amp; Built with AI in Google Antigravity
-            </p>
-            <button
-              type="button"
-              onClick={requestIosMotion}
-              className="pointer-events-auto font-mono-tech text-[10px] uppercase tracking-[0.16em] text-[var(--c-accent)]/90 hover:text-[var(--c-ink)] transition-colors cursor-pointer"
-            >
-              {motionEnabled ? "Tilt & Shake Active" : "Tap to Enable Tilt & Shake (Mobile)"}
-            </button>
-          </div>
+          <p className="font-mono-tech text-[11px] text-[var(--c-muted)]">
+            Designed, Debated &amp; Built with AI in Google Antigravity
+          </p>
         </div>
 
         {/* Right: Transparent-Cutout Automaton Booth + Eerie Warning Whisper */}
