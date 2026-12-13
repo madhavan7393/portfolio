@@ -156,8 +156,18 @@ export function CarnivalGate({ onEnter, onCoinInsert }: CarnivalGateProps) {
           </AnimatePresence>
 
           {phase === "idle" && (
+            <a
+              href="https://old.madhvan.site/"
+              onClick={(e) => e.stopPropagation()}
+              className="absolute top-6 right-6 z-30 rounded-full border border-[#EAE0D2]/40 bg-[#0A0707]/65 backdrop-blur-sm px-4 py-1.5 font-mono-tech text-[10px] uppercase tracking-[0.2em] text-[#EAE0D2]/90 hover:bg-[#EAE0D2] hover:text-[#0A0707] transition-colors"
+            >
+              No Drama →
+            </a>
+          )}
+
+          {phase === "idle" && (
             <p className="pointer-events-none absolute bottom-7 sm:bottom-9 inset-x-4 text-center font-mono-tech text-[11px] uppercase tracking-[0.22em] text-[#EAE0D2]/90 drop-shadow-[0_2px_10px_rgba(0,0,0,0.98)]">
-              There&apos;s no way going back.
+              Click me... if you&apos;re brave enough
             </p>
           )}
 
