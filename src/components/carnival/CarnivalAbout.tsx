@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { motion, useReducedMotion } from "motion/react";
+import { motion, useMotionTemplate, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { Plus } from "lucide-react";
 import { CARNIVAL_FAQ_ITEMS } from "@/data/carnival-projects";
 import { GlitchText } from "@/components/carnival/GlitchText";
@@ -29,6 +29,50 @@ const ABOUT_CHAPTERS = [
     body: "Outside client sprints, I’m drawn to atmospheric cinema, eerie storytelling, music, and hands-on prototyping with AI in Google Antigravity—bridging visual craft with real frontend code.",
   },
 ];
+
+function SpotlightChapter({
+  chapter,
+  idx,
+  prefersReduced,
+}: {
+  chapter: (typeof ABOUT_CHAPTERS)[number];
+  idx: number;
+  prefersReduced: boolean | null;
+}) {
+  const ref = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start end", "end start"],
+  });
+  const opacity = useTransform(scrollYProgress, [0, 0.32, 0.68, 1], [0.24, 1, 1, 0.24]);
+  const scale = useTransform(scrollYProgress, [0, 0.32, 0.68, 1], [0.97, 1, 1, 0.97]);
+  const blurPx = useTransform(scrollYProgress, [0, 0.32, 0.68, 1], [3.5, 0, 0, 3.5]);
+  const filter = useMotionTemplate`blur(${blurPx}px)`;
+
+  return (
+    <motion.article
+      ref={ref}
+      style={prefersReduced ? undefined : { opacity, scale, filter }}
+      className="space-y-3 will-change-transform"
+    >
+      <div className="flex items-baseline gap-3">
+        <span className="font-rye text-xs sm:text-sm tracking-[0.12em] text-[var(--c-accent)]">
+          {chapter.num}
+        </span>
+        <h3 className="font-spirax text-2xl sm:text-3xl text-[var(--c-ink)]">
+          <GlitchText delay={idx * 0.9} repeatDelay={3.4 + idx * 0.45}>
+            {chapter.heading}
+          </GlitchText>
+        </h3>
+      </div>
+      <p className="text-base sm:text-lg leading-[1.78] text-[var(--c-body)] pl-0 sm:pl-8">
+        <GlitchText delay={idx * 0.9 + 0.15} repeatDelay={3.4 + idx * 0.45}>
+          {chapter.body}
+        </GlitchText>
+      </p>
+    </motion.article>
+  );
+}
 
 export function CarnivalAbout() {
   const prefersReduced = useReducedMotion();
@@ -170,32 +214,14 @@ export function CarnivalAbout() {
             </h2>
           </div>
 
-          <div className="space-y-9">
+          <div className="space-y-12">
             {ABOUT_CHAPTERS.map((chapter, idx) => (
-              <motion.article
+              <SpotlightChapter
                 key={chapter.num}
-                initial={{ y: 18, opacity: 0 }}
-                whileInView={{ y: 0, opacity: 1 }}
-                viewport={{ once: true, amount: 0.25 }}
-                transition={{ duration: 0.55, delay: idx * 0.06, ease: [0.22, 1, 0.36, 1] }}
-                className="space-y-2.5"
-              >
-                <div className="flex items-baseline gap-3">
-                  <span className="font-rye text-xs tracking-[0.12em] text-[var(--c-accent)]">
-                    {chapter.num}
-                  </span>
-                  <h3 className="font-spirax text-xl sm:text-2xl text-[var(--c-ink)]">
-                    <GlitchText delay={idx * 0.9} repeatDelay={3.4 + idx * 0.45}>
-                      {chapter.heading}
-                    </GlitchText>
-                  </h3>
-                </div>
-                <p className="text-sm sm:text-[1.03rem] leading-[1.8] text-[var(--c-body)] pl-0 sm:pl-8">
-                  <GlitchText delay={idx * 0.9 + 0.15} repeatDelay={3.4 + idx * 0.45}>
-                    {chapter.body}
-                  </GlitchText>
-                </p>
-              </motion.article>
+                chapter={chapter}
+                idx={idx}
+                prefersReduced={prefersReduced}
+              />
             ))}
           </div>
         </div>
