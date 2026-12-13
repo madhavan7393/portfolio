@@ -3,7 +3,9 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Snowfall from "react-snowfall";
+import { AnimatePresence, motion } from "motion/react";
 import { Volume2, VolumeX } from "lucide-react";
+import { SplitFlapText } from "@/components/carnival/SplitFlapText";
 import { CarnivalGate } from "@/components/carnival/CarnivalGate";
 import { CarnivalHero } from "@/components/carnival/CarnivalHero";
 import { CarnivalBooths } from "@/components/carnival/CarnivalBooths";
@@ -27,6 +29,7 @@ export function CarnivalHomeClient() {
   const [entered, setEntered] = useState(false);
   const [playGateVideo, setPlayGateVideo] = useState(false);
   const [soundPlaying, setSoundPlaying] = useState(false);
+  const [showBehindMsg, setShowBehindMsg] = useState(false);
   const audioRef = useRef<HTMLAudioElement>(null);
   const fadeTimerRef = useRef<number | null>(null);
 
@@ -37,10 +40,20 @@ export function CarnivalHomeClient() {
       setEntered(true);
       setPlayGateVideo(false);
     }
+    if (typeof window !== "undefined" && sessionStorage.getItem("carnival_behind_msg") === "1") {
+      sessionStorage.removeItem("carnival_behind_msg");
+      setShowBehindMsg(true);
+    }
     return () => {
       if (fadeTimerRef.current) window.clearInterval(fadeTimerRef.current);
     };
   }, []);
+
+  useEffect(() => {
+    if (!showBehindMsg) return;
+    const t = window.setTimeout(() => setShowBehindMsg(false), 2000);
+    return () => window.clearTimeout(t);
+  }, [showBehindMsg]);
 
   const fadeAudioTo = (target: number, onComplete?: () => void) => {
     const audio = audioRef.current;
@@ -139,11 +152,10 @@ export function CarnivalHomeClient() {
           aria-pressed={soundPlaying}
           aria-label={soundPlaying ? "Mute background music" : "Play background music"}
           title={soundPlaying ? "Mute Carnival Theme" : "Play Carnival Theme"}
-          className={`fixed top-5 right-5 z-40 min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-full border backdrop-blur-md transition-colors cursor-pointer ${
-            soundPlaying
-              ? "border-[var(--c-accent)]/75 bg-[#120B0B]/85 text-[var(--c-accent)]"
-              : "border-[var(--c-border)] bg-[#0D0909]/80 text-[var(--c-muted)] hover:text-[var(--c-ink)]"
-          }`}
+          className={`fixed top-5 right-5 z-40 min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-full border backdrop-blur-md transition-colors cursor-pointer ${soundPlaying
+            ? "border-[var(--c-accent)]/75 bg-[#120B0B]/85 text-[var(--c-accent)]"
+            : "border-[var(--c-border)] bg-[#0D0909]/80 text-[var(--c-muted)] hover:text-[var(--c-ink)]"
+            }`}
         >
           {soundPlaying ? (
             <Volume2 className="w-4 h-4" aria-hidden="true" />
@@ -174,6 +186,20 @@ export function CarnivalHomeClient() {
           </div>
         )}
       </main>
+
+      <AnimatePresence>
+        {showBehindMsg && (
+          <motion.div
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.65, ease: "easeOut" }}
+            className="pointer-events-none fixed inset-x-4 bottom-6 z-40 flex justify-center"
+          >
+            <SplitFlapText text="I'm already behind your back" />
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

@@ -38,7 +38,14 @@ export function CarnivalFooter(_props: CarnivalFooterProps) {
   const footerRef = useRef<HTMLElement>(null);
   const isInView = useInView(footerRef, { amount: 0.2 });
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const [boothEscaped, setBoothEscaped] = useState(false);
   const [githubActivity, setGithubActivity] = useState<{ data?: number[] }>({});
+
+  useEffect(() => {
+    if (typeof window !== "undefined" && sessionStorage.getItem("carnival_booth_escaped") === "1") {
+      setBoothEscaped(true);
+    }
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -200,47 +207,73 @@ export function CarnivalFooter(_props: CarnivalFooterProps) {
 
         {/* Right: Transparent-Cutout Automaton Booth + Eerie Warning Whisper */}
         <div className="flex flex-col items-center lg:items-end gap-4 pb-12 sm:pb-16">
-          <Link
-            href="/do-not-enter"
-            aria-label="Step inside the Automaton booth"
-            onClick={() => {
-              if (typeof window !== "undefined") {
-                sessionStorage.setItem("carnival_404_msg", "silent");
-              }
-            }}
-            className="pointer-events-auto block relative w-[290px] sm:w-[330px] aspect-[1481/2290] select-none cursor-pointer drop-shadow-[0_30px_60px_rgba(0,0,0,0.92)]"
-          >
-            <img
-              src="/assets/carnival/booth-cutout.webp"
-              alt="Antique mechanical fortune-teller booth"
-              loading="lazy"
-              className="pointer-events-none relative z-0 h-full w-full object-contain"
-            />
-
-            <div className="absolute left-[18.92%] right-[18.85%] top-[24.53%] bottom-[35.33%] z-10 overflow-hidden rounded-sm bg-[#070505] shadow-[inset_0_0_26px_rgba(0,0,0,0.95)]">
-              <video
-                src="/assets/carnival/automaton-idle.mp4"
-                autoPlay
-                loop
-                muted
-                playsInline
-                aria-hidden="true"
-                className="h-full w-full object-cover object-top scale-[1.28]"
+          {boothEscaped ? (
+            <div className="relative w-[290px] sm:w-[330px] aspect-[1481/2290] select-none drop-shadow-[0_30px_60px_rgba(0,0,0,0.92)]">
+              <img
+                src="/assets/carnival/booth-cutout.webp"
+                alt="Empty antique mechanical fortune-teller booth"
+                loading="lazy"
+                className="pointer-events-none relative z-0 h-full w-full object-contain"
               />
+              <div className="absolute left-[18.92%] right-[18.85%] top-[24.53%] bottom-[35.33%] z-10 overflow-hidden rounded-sm bg-[#070505] shadow-[inset_0_0_26px_rgba(0,0,0,0.95)]" />
             </div>
-          </Link>
+          ) : (
+            <Link
+              href="/do-not-enter"
+              aria-label="Step inside the Automaton booth"
+              onClick={() => {
+                if (typeof window !== "undefined") {
+                  sessionStorage.setItem("carnival_404_msg", "silent");
+                }
+              }}
+              className="pointer-events-auto block relative w-[290px] sm:w-[330px] aspect-[1481/2290] select-none cursor-pointer drop-shadow-[0_30px_60px_rgba(0,0,0,0.92)]"
+            >
+              <img
+                src="/assets/carnival/booth-cutout.webp"
+                alt="Antique mechanical fortune-teller booth"
+                loading="lazy"
+                className="pointer-events-none relative z-0 h-full w-full object-contain"
+              />
 
-          <a
-            href="#mirror"
-            onClick={() => {
-              if (typeof window !== "undefined") {
-                window.dispatchEvent(new CustomEvent("carnival:mirror-peek"));
-              }
-            }}
-            className="pointer-events-auto w-[290px] sm:w-[330px] text-center font-spirax text-lg sm:text-xl tracking-[0.03em] text-[var(--c-accent)] drop-shadow-[0_0_18px_rgba(255,46,38,0.35)] hover:text-white transition-colors"
-          >
-            They&apos;re behind you, too
-          </a>
+              <div className="absolute left-[18.92%] right-[18.85%] top-[24.53%] bottom-[35.33%] z-10 overflow-hidden rounded-sm bg-[#070505] shadow-[inset_0_0_26px_rgba(0,0,0,0.95)]">
+                <video
+                  src="/assets/carnival/automaton-idle.mp4"
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  aria-hidden="true"
+                  className="h-full w-full object-cover object-top scale-[1.28]"
+                />
+              </div>
+            </Link>
+          )}
+
+          {boothEscaped ? (
+            <Link
+              href="/do-not-enter"
+              onClick={() => {
+                if (typeof window !== "undefined") {
+                  sessionStorage.setItem("carnival_404_msg", "escaped");
+                }
+              }}
+              className="pointer-events-auto w-[290px] sm:w-[330px] text-center font-spirax text-lg sm:text-xl tracking-[0.03em] text-[var(--c-accent)] drop-shadow-[0_0_18px_rgba(255,46,38,0.35)] hover:text-white transition-colors"
+            >
+              Looking for me?
+            </Link>
+          ) : (
+            <Link
+              href="/do-not-enter"
+              onClick={() => {
+                if (typeof window !== "undefined") {
+                  sessionStorage.setItem("carnival_404_msg", "silent");
+                }
+              }}
+              className="pointer-events-auto w-[290px] sm:w-[330px] text-center font-spirax text-lg sm:text-xl tracking-[0.03em] text-[var(--c-accent)] drop-shadow-[0_0_18px_rgba(255,46,38,0.35)] hover:text-white transition-colors"
+            >
+              Don&apos;t Click Again
+            </Link>
+          )}
         </div>
       </div>
     </footer>
