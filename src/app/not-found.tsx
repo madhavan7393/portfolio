@@ -83,9 +83,9 @@ export default function NotFound() {
         <audio
           src="/assets/carnival/Insidious2.mp3"
           autoPlay
-          loop
           ref={(el) => {
             if (el) {
+              el.volume = 0.5;
               el.play().catch(() => {
                 const resume = () => {
                   el.play().catch(() => {});
