@@ -80,7 +80,22 @@ export default function NotFound() {
         />
       )}
       {mode === "escaped" && !fadingOut && (
-        <audio src="/assets/carnival/Insidious2.mp3" autoPlay loop />
+        <audio
+          src="/assets/carnival/Insidious2.mp3"
+          autoPlay
+          loop
+          ref={(el) => {
+            if (el) {
+              el.play().catch(() => {
+                const resume = () => {
+                  el.play().catch(() => {});
+                  window.removeEventListener("pointerdown", resume);
+                };
+                window.addEventListener("pointerdown", resume, { once: true });
+              });
+            }
+          }}
+        />
       )}
 
       {playingCrank && (
