@@ -261,7 +261,7 @@ export function CarnivalFooter(_props: CarnivalFooterProps) {
               }}
               className="pointer-events-auto w-[290px] sm:w-[330px] text-center font-spirax text-lg sm:text-xl tracking-[0.03em] text-[var(--c-accent)] drop-shadow-[0_0_18px_rgba(255,46,38,0.35)] hover:text-white transition-colors"
             >
-              One more poke and I&apos;m out!
+              One more poke, and you&apos;ll regret!
             </Link>
           )}
         </div>

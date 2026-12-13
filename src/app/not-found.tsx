@@ -71,6 +71,19 @@ export default function NotFound() {
       className="relative flex min-h-[100dvh] w-full flex-col items-center justify-between overflow-hidden bg-[#060505] text-[#EAE0D2] px-5 py-8 sm:py-10 select-none cursor-pointer"
     >
       {playingCrank && (
+        <audio
+          src="/assets/carnival/Insidious1.mp3"
+          autoPlay
+          ref={(el) => {
+            if (el) el.volume = 0.5;
+          }}
+        />
+      )}
+      {mode === "escaped" && !fadingOut && (
+        <audio src="/assets/carnival/Insidious2.mp3" autoPlay loop />
+      )}
+
+      {playingCrank && (
         <motion.div
           initial={{ opacity: 0, scale: 1.24 }}
           animate={{ opacity: 1, scale: 1.36 }}
@@ -142,6 +155,19 @@ export default function NotFound() {
           </motion.div>
         )}
       </AnimatePresence>
+
+      {mode === "music" && !playingCrank && (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            router.push("/#top");
+          }}
+          className="fixed top-6 right-6 z-40 rounded-full border border-[#EAE0D2]/40 bg-[#0A0707]/65 backdrop-blur-sm px-4 py-1.5 font-mono-tech text-[10px] uppercase tracking-[0.2em] text-[#EAE0D2]/90 hover:bg-[#EAE0D2] hover:text-[#0A0707] transition-colors cursor-pointer"
+        >
+          I am Sorry
+        </button>
+      )}
 
       {/* Vignette: Darkens ceiling & lower floor cleanly while leaving Automaton clear */}
       <div
