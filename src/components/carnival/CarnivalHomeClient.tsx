@@ -12,6 +12,10 @@ import { CarnivalBooths } from "@/components/carnival/CarnivalBooths";
 import { SpiralCoasterDivider } from "@/components/carnival/SpiralCoasterDivider";
 import { CarnivalAbout, CarnivalFaq } from "@/components/carnival/CarnivalAbout";
 import { CarnivalFooter } from "@/components/carnival/CarnivalFooter";
+import { CarnivalHorrorBook } from "@/components/carnival/CarnivalHorrorBook";
+import { CarnivalPaintingsGallery } from "@/components/carnival/CarnivalPaintingsGallery";
+import { CARNIVAL_PAINTINGS } from "@/data/carnival-paintings";
+import { CARNIVAL_PROJECTS } from "@/data/carnival-projects";
 
 const TARGET_VOLUME = 0.34;
 
@@ -54,6 +58,41 @@ export function CarnivalHomeClient() {
     const t = window.setTimeout(() => setShowBehindMsg(false), 2000);
     return () => window.clearTimeout(t);
   }, [showBehindMsg]);
+
+  // Preload all landing page images quietly while user is at the Automaton Gate
+  useEffect(() => {
+    const urls = [
+      "/assets/carnival/madhavan-mirror.webp",
+      "/assets/carnival/theater-booth.webp",
+      "/assets/carnival/carnivaldoll.webp",
+      "/assets/carnival/cover.webp",
+      "/assets/carnival/page-1.webp",
+      "/assets/carnival/page-2.webp",
+      "/assets/carnival/page-3.webp",
+      "/assets/carnival/page-4.webp",
+      "/assets/carnival/page-5.webp",
+      "/assets/carnival/page-6.webp",
+      "/assets/carnival/page-7.webp",
+      ...CARNIVAL_PROJECTS.map((p) => p.image),
+      ...CARNIVAL_PAINTINGS.map((p) => p.src),
+    ];
+
+    const preload = () => {
+      urls.forEach((src) => {
+        const img = new window.Image();
+        img.decoding = "async";
+        img.src = src;
+      });
+    };
+
+    const ric = (window as unknown as { requestIdleCallback?: (cb: () => void) => number }).requestIdleCallback;
+    if (typeof ric === "function") {
+      ric(preload);
+    } else {
+      const t = window.setTimeout(preload, 250);
+      return () => window.clearTimeout(t);
+    }
+  }, []);
 
   const fadeAudioTo = (target: number, onComplete?: () => void) => {
     const audio = audioRef.current;
@@ -181,7 +220,9 @@ export function CarnivalHomeClient() {
             <CarnivalAbout />
             <SpiralCoasterDivider />
             <CarnivalBooths />
+            <CarnivalPaintingsGallery />
             <CarnivalFaq />
+            <CarnivalHorrorBook />
             <CarnivalFooter onReplayGate={handleReplayGate} />
           </div>
         )}

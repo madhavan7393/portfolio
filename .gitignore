@@ -22,3 +22,8 @@ next-env.d.ts
 # System
 .DS_Store
 *.log
+
+# Raw unoptimized source artwork (optimized .webp copies are tracked)
+public/assets/carnival/Images/*.JPG
+public/assets/carnival/cover.png
+public/assets/carnival/page-*.png

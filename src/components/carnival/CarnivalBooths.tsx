@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useRef } from "react";
-import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
+import { motion, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
 import { CARNIVAL_PROJECTS, type CarnivalProject } from "@/data/carnival-projects";
 import { TvBroadcastScreen } from "@/components/carnival/TvBroadcastScreen";
 
@@ -180,14 +180,25 @@ export function CarnivalBooths() {
     offset: ["start start", "end end"],
   });
 
-  // 6 booths × 100vw -> pan from 0vw to -500vw reliably with native sticky
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 95,
+    damping: 22,
+    mass: 0.4,
+    restDelta: 0.0005,
+  });
+
+  // 6 booths × 100vw -> pan from 0vw to -500vw smoothly with spring inertia
   const x = useTransform(
-    scrollYProgress,
+    prefersReduced ? scrollYProgress : smoothProgress,
     [0, 1],
     ["0vw", `-${(CARNIVAL_PROJECTS.length - 1) * 100}vw`]
   );
   // Gently fade out the scroll-cue doll as user arrives at the final booth (ACT VI)
-  const dollOpacity = useTransform(scrollYProgress, [0, 0.84, 0.96], [1, 1, 0]);
+  const dollOpacity = useTransform(
+    prefersReduced ? scrollYProgress : smoothProgress,
+    [0, 0.84, 0.96],
+    [1, 1, 0]
+  );
 
   return (
     <section id="booths" className="relative w-full bg-transparent text-[var(--c-ink)]">
