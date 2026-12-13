@@ -207,35 +207,25 @@ export function CarnivalFooter(_props: CarnivalFooterProps) {
 
         {/* Right: Transparent-Cutout Automaton Booth + Eerie Warning Whisper */}
         <div className="flex flex-col items-center lg:items-end gap-4 pb-12 sm:pb-16">
-          {boothEscaped ? (
-            <div className="relative w-[290px] sm:w-[330px] aspect-[1481/2290] select-none drop-shadow-[0_30px_60px_rgba(0,0,0,0.92)]">
-              <img
-                src="/assets/carnival/booth-cutout.webp"
-                alt="Empty antique mechanical fortune-teller booth"
-                loading="lazy"
-                className="pointer-events-none relative z-0 h-full w-full object-contain"
-              />
-              <div className="absolute left-[18.92%] right-[18.85%] top-[24.53%] bottom-[35.33%] z-10 overflow-hidden rounded-sm bg-[#070505] shadow-[inset_0_0_26px_rgba(0,0,0,0.95)]" />
-            </div>
-          ) : (
-            <Link
-              href="/do-not-enter"
-              aria-label="Step inside the Automaton booth"
-              onClick={() => {
-                if (typeof window !== "undefined") {
-                  sessionStorage.setItem("carnival_404_msg", "silent");
-                }
-              }}
-              className="pointer-events-auto block relative w-[290px] sm:w-[330px] aspect-[1481/2290] select-none cursor-pointer drop-shadow-[0_30px_60px_rgba(0,0,0,0.92)]"
-            >
-              <img
-                src="/assets/carnival/booth-cutout.webp"
-                alt="Antique mechanical fortune-teller booth"
-                loading="lazy"
-                className="pointer-events-none relative z-0 h-full w-full object-contain"
-              />
+          <Link
+            href="/do-not-enter"
+            aria-label={boothEscaped ? "Inspect the empty Automaton booth" : "Step inside the Automaton booth"}
+            onClick={() => {
+              if (typeof window !== "undefined") {
+                sessionStorage.setItem("carnival_404_msg", boothEscaped ? "escaped" : "silent");
+              }
+            }}
+            className="pointer-events-auto block relative w-[290px] sm:w-[330px] aspect-[1481/2290] select-none cursor-pointer drop-shadow-[0_30px_60px_rgba(0,0,0,0.92)]"
+          >
+            <img
+              src="/assets/carnival/booth-cutout.webp"
+              alt={boothEscaped ? "Empty antique mechanical fortune-teller booth" : "Antique mechanical fortune-teller booth"}
+              loading="lazy"
+              className="pointer-events-none relative z-0 h-full w-full object-contain"
+            />
 
-              <div className="absolute left-[18.92%] right-[18.85%] top-[24.53%] bottom-[35.33%] z-10 overflow-hidden rounded-sm bg-[#070505] shadow-[inset_0_0_26px_rgba(0,0,0,0.95)]">
+            <div className="absolute left-[18.92%] right-[18.85%] top-[24.53%] bottom-[35.33%] z-10 overflow-hidden rounded-sm bg-[#070505] shadow-[inset_0_0_26px_rgba(0,0,0,0.95)]">
+              {!boothEscaped && (
                 <video
                   src="/assets/carnival/automaton-idle.mp4"
                   autoPlay
@@ -245,9 +235,9 @@ export function CarnivalFooter(_props: CarnivalFooterProps) {
                   aria-hidden="true"
                   className="h-full w-full object-cover object-top scale-[1.28]"
                 />
-              </div>
-            </Link>
-          )}
+              )}
+            </div>
+          </Link>
 
           {boothEscaped ? (
             <Link
@@ -271,7 +261,7 @@ export function CarnivalFooter(_props: CarnivalFooterProps) {
               }}
               className="pointer-events-auto w-[290px] sm:w-[330px] text-center font-spirax text-lg sm:text-xl tracking-[0.03em] text-[var(--c-accent)] drop-shadow-[0_0_18px_rgba(255,46,38,0.35)] hover:text-white transition-colors"
             >
-              Don&apos;t Click Again
+              One more poke and I&apos;m out!
             </Link>
           )}
         </div>

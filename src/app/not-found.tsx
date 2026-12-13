@@ -163,7 +163,7 @@ export default function NotFound() {
       ) : mode === "silent" ? (
         <header className="relative z-10 flex flex-col items-center text-center">
           <h1 className="mt-2 font-spirax text-[clamp(2.4rem,5vw,4rem)] leading-none tracking-[0.04em] text-[#EE2B24] drop-shadow-[0_0_26px_rgba(238,43,36,0.45)]">
-            Stop clicking.
+            Stop!
           </h1>
         </header>
       ) : mode === "escaped" ? (
@@ -189,7 +189,7 @@ export default function NotFound() {
       ) : mode === "silent" ? (
         <p className="relative z-10 max-w-2xl mx-auto px-4 text-center font-spirax text-[clamp(1rem,2.2vw,1.45rem)] leading-[1.45] text-[#EE2B24] drop-shadow-[0_4px_18px_rgba(0,0,0,0.96)]">
           <span className="font-rye text-[1.3em] leading-none align-baseline mr-0.5">T</span>
-          his time, if you don&apos;t see me, it means I&apos;m behind you
+          his will be the last time you see me
         </p>
       ) : (
         <p className="relative z-10 whitespace-nowrap text-center font-spirax text-[clamp(0.88rem,3.1vw,1.8rem)] leading-[1.38] text-[#EE2B24] drop-shadow-[0_4px_18px_rgba(0,0,0,0.96)]">

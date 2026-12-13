@@ -168,8 +168,9 @@ export function CarnivalGate({ onEnter, onCoinInsert }: CarnivalGateProps) {
           )}
 
           {phase === "idle" && (
-            <p className="pointer-events-none absolute bottom-7 sm:bottom-9 inset-x-4 text-center font-mono-tech text-[11px] uppercase tracking-[0.22em] text-[#EAE0D2]/90 drop-shadow-[0_2px_10px_rgba(0,0,0,0.98)]">
-              Click me... if you&apos;re brave enough
+            <p className="pointer-events-none absolute bottom-7 sm:bottom-9 inset-x-4 text-center font-spirax text-[clamp(1rem,2.2vw,1.45rem)] leading-[1.45] text-[#EE2B24] drop-shadow-[0_4px_18px_rgba(0,0,0,0.96)]">
+              <span className="font-rye text-[1.3em] leading-none align-baseline mr-0.5">C</span>
+              lick me... if you&apos;re brave enough
             </p>
           )}
 
