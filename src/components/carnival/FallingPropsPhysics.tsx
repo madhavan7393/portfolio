@@ -2,11 +2,13 @@
 
 import React, { useEffect, useRef } from "react";
 import Matter from "matter-js";
+import { workshopAudio, type PropMaterial } from "@/lib/workshopAudio";
 
 export interface FallingPropItem {
   src: string;
   alt: string;
   size: number;
+  material?: PropMaterial;
 }
 
 interface FallingPropsPhysicsProps {
@@ -98,6 +100,68 @@ export function FallingPropsPhysics({ items, active }: FallingPropsPhysicsProps)
 
     Matter.World.add(engine.world, [floor, leftWall, rightWall, ...bodies, mouseConstraint]);
 
+    const getMaterialForBody = (body: Matter.Body | null | undefined): PropMaterial => {
+      if (!body) return "wood";
+      const idx = bodies.indexOf(body);
+      return (idx >= 0 ? items[idx]?.material : undefined) ?? "wood";
+    };
+
+    const handleStartDrag = (e: Matter.IEvent<Matter.MouseConstraint> & { body?: Matter.Body }) => {
+      workshopAudio.playPropSound(getMaterialForBody(e.body), 0.85);
+    };
+
+    const handleEndDrag = (e: Matter.IEvent<Matter.MouseConstraint> & { body?: Matter.Body }) => {
+      workshopAudio.playPropSound(getMaterialForBody(e.body), 0.5);
+    };
+
+    Matter.Events.on(mouseConstraint, "startdrag", handleStartDrag);
+    Matter.Events.on(mouseConstraint, "enddrag", handleEndDrag);
+
+    const lastCollisionByBody = new WeakMap<Matter.Body, number>();
+    let windowStart = 0;
+    let windowCount = 0;
+
+    const handleCollisionStart = (e: Matter.IEventCollision<Matter.Engine>) => {
+      const now = performance.now();
+      if (now - windowStart > 80) {
+        windowStart = now;
+        windowCount = 0;
+      }
+
+      for (const pair of e.pairs) {
+        if (windowCount >= 6) break;
+        const { bodyA, bodyB } = pair;
+        const speed = Math.hypot(
+          bodyA.velocity.x - bodyB.velocity.x,
+          bodyA.velocity.y - bodyB.velocity.y
+        );
+        if (speed < 1.5) continue;
+
+        const idxA = bodies.indexOf(bodyA);
+        const idxB = bodies.indexOf(bodyB);
+        if (idxA < 0 && idxB < 0) continue;
+
+        const lastA = lastCollisionByBody.get(bodyA) ?? 0;
+        const lastB = lastCollisionByBody.get(bodyB) ?? 0;
+        if (now - lastA < 80 && now - lastB < 80) continue;
+
+        const intensity = Math.min(1, Math.max(0.15, (speed - 1.5) / 14));
+
+        if (idxA >= 0 && now - lastA >= 80) {
+          lastCollisionByBody.set(bodyA, now);
+          workshopAudio.playPropSound(items[idxA]?.material ?? "wood", intensity);
+          windowCount++;
+        }
+        if (idxB >= 0 && now - lastB >= 80 && windowCount < 6) {
+          lastCollisionByBody.set(bodyB, now);
+          workshopAudio.playPropSound(items[idxB]?.material ?? "wood", intensity * 0.8);
+          windowCount++;
+        }
+      }
+    };
+
+    Matter.Events.on(engine, "collisionStart", handleCollisionStart);
+
     // Android gyroscope tilt (left/right gravity) & shake-to-bounce
     const handleOrientation = (e: DeviceOrientationEvent) => {
       if (e.gamma == null) return;
@@ -128,11 +192,21 @@ export function FallingPropsPhysics({ items, active }: FallingPropsPhysicsProps)
 
     let rafId = 0;
     let lastTime = performance.now();
+    let lastSlideSound = 0;
 
     const tick = (now: number) => {
       const delta = Math.min(32, now - lastTime);
       lastTime = now;
       Matter.Engine.update(engine, delta);
+
+      const dragged = mouseConstraint.body;
+      if (dragged && now - lastSlideSound > 130) {
+        const speed = Math.hypot(dragged.velocity.x, dragged.velocity.y);
+        if (speed > 4.5) {
+          lastSlideSound = now;
+          workshopAudio.playPropSlide(Math.min(1, speed / 18));
+        }
+      }
 
       bodies.forEach((body, idx) => {
         const el = itemRefs.current[idx];
@@ -149,6 +223,9 @@ export function FallingPropsPhysics({ items, active }: FallingPropsPhysicsProps)
 
     return () => {
       window.cancelAnimationFrame(rafId);
+      Matter.Events.off(mouseConstraint, "startdrag", handleStartDrag);
+      Matter.Events.off(mouseConstraint, "enddrag", handleEndDrag);
+      Matter.Events.off(engine, "collisionStart", handleCollisionStart);
       window.removeEventListener("deviceorientation", handleOrientation);
       window.removeEventListener("devicemotion", handleMotion);
       Matter.World.clear(engine.world, false);

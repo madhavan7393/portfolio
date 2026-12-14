@@ -1,11 +1,14 @@
 "use client";
 
+export type PropMaterial = "metal" | "paper" | "wood" | "porcelain" | "novelty";
+
 /**
  * Synthesized Web Audio engine for mechanical detents, radio static sweeps,
  * brass toggle snaps, and optional diesel idle / 16mm projector shutter purrs.
  */
 class WorkshopAudioEngine {
   private ctx: AudioContext | null = null;
+  private compressor: DynamicsCompressorNode | null = null;
   private enabled = false;
   private ambientNodes: { stop: () => void } | null = null;
 
@@ -18,6 +21,14 @@ class WorkshopAudioEngine {
           .webkitAudioContext;
       if (AudioCtx) {
         this.ctx = new AudioCtx();
+        const comp = this.ctx.createDynamicsCompressor();
+        comp.threshold.value = -14;
+        comp.knee.value = 18;
+        comp.ratio.value = 6;
+        comp.attack.value = 0.003;
+        comp.release.value = 0.12;
+        comp.connect(this.ctx.destination);
+        this.compressor = comp;
       }
     }
     if (this.ctx && this.ctx.state === "suspended") {
@@ -251,6 +262,167 @@ class WorkshopAudioEngine {
       this.ambientNodes.stop();
       this.ambientNodes = null;
     }
+  }
+
+  /** Tactile material sound for dragging/releasing carnival props (0.9x–1.1x pitch) */
+  public playPropSound(material: PropMaterial, intensity = 0.75): void {
+    if (!this.enabled) return;
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+
+    const now = ctx.currentTime;
+    const pitch = 0.9 + Math.random() * 0.2;
+    const vol = Math.max(0.15, Math.min(1, intensity));
+    const dest = this.compressor ?? ctx.destination;
+
+    if (material === "metal") {
+      // Crisp antique-brass clink
+      [1480, 2420].forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = idx === 0 ? "sine" : "triangle";
+        osc.frequency.setValueAtTime(freq * pitch, now);
+        osc.frequency.exponentialRampToValueAtTime(freq * pitch * 0.94, now + 0.16);
+        gain.gain.setValueAtTime((idx === 0 ? 0.24 : 0.14) * vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        osc.connect(gain);
+        gain.connect(dest);
+        osc.start(now);
+        osc.stop(now + 0.19);
+      });
+      return;
+    }
+
+    if (material === "paper") {
+      // Dry cardstock flick / whoosh
+      const dur = 0.09;
+      const bufSize = Math.floor(ctx.sampleRate * dur);
+      const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < bufSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * (1 - i / bufSize);
+      }
+      const noise = ctx.createBufferSource();
+      noise.buffer = buf;
+      const filter = ctx.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.frequency.setValueAtTime(2200 * pitch, now);
+      filter.Q.value = 1.4;
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.32 * vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      noise.start(now);
+      noise.stop(now + dur);
+      return;
+    }
+
+    if (material === "porcelain") {
+      // Delicate hollow ceramic tap
+      [1950, 3150].forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq * pitch, now);
+        gain.gain.setValueAtTime((idx === 0 ? 0.24 : 0.12) * vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+        osc.connect(gain);
+        gain.connect(dest);
+        osc.start(now);
+        osc.stop(now + 0.12);
+      });
+      return;
+    }
+
+    if (material === "novelty") {
+      // Warm muffled toy-drum / horn thump + bright overtone
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(190 * pitch, now);
+      osc.frequency.exponentialRampToValueAtTime(68 * pitch, now + 0.12);
+      gain.gain.setValueAtTime(0.34 * vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.14);
+
+      const over = ctx.createOscillator();
+      const overGain = ctx.createGain();
+      over.type = "sawtooth";
+      over.frequency.setValueAtTime(420 * pitch, now);
+      over.frequency.exponentialRampToValueAtTime(280 * pitch, now + 0.08);
+      overGain.gain.setValueAtTime(0.08 * vol, now);
+      overGain.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
+      over.connect(overGain);
+      overGain.connect(dest);
+      over.start(now);
+      over.stop(now + 0.09);
+      return;
+    }
+
+    // Default: "wood" — hollow wooden dice clack + crisp knock
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(380 * pitch, now);
+    osc.frequency.exponentialRampToValueAtTime(140 * pitch, now + 0.05);
+    gain.gain.setValueAtTime(0.28 * vol, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.065);
+
+    const knock = ctx.createOscillator();
+    const knockGain = ctx.createGain();
+    knock.type = "sine";
+    knock.frequency.setValueAtTime(1100 * pitch, now);
+    knock.frequency.exponentialRampToValueAtTime(420 * pitch, now + 0.018);
+    knockGain.gain.setValueAtTime(0.14 * vol, now);
+    knockGain.gain.exponentialRampToValueAtTime(0.001, now + 0.02);
+    knock.connect(knockGain);
+    knockGain.connect(dest);
+    knock.start(now);
+    knock.stop(now + 0.022);
+  }
+
+  /** Subtle velvet/wood table-slide scuff while dragging fast */
+  public playPropSlide(speed = 0.5): void {
+    if (!this.enabled) return;
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+
+    const now = ctx.currentTime;
+    const dur = 0.045;
+    const bufSize = Math.floor(ctx.sampleRate * dur);
+    const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < bufSize; i++) {
+      data[i] = (Math.random() * 2 - 1) * 0.4;
+    }
+    const noise = ctx.createBufferSource();
+    noise.buffer = buf;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = "bandpass";
+    filter.frequency.setValueAtTime(750 * (0.9 + Math.random() * 0.2), now);
+    filter.Q.value = 1.2;
+
+    const gain = ctx.createGain();
+    const level = Math.min(0.11, 0.05 + speed * 0.06);
+    gain.gain.setValueAtTime(level, now);
+    gain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+
+    const dest = this.compressor ?? ctx.destination;
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+    noise.start(now);
+    noise.stop(now + dur);
   }
 }
 

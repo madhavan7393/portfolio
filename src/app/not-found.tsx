@@ -28,6 +28,26 @@ export default function NotFound() {
   }, []);
 
   useEffect(() => {
+    const shouldLoop = (playingCrank && mode === "silent") || mode === "escaped";
+    const shouldPlayOnce =
+      mode === "music" || mode === "default" || (mode === "silent" && !playingCrank);
+    if (!shouldLoop && !shouldPlayOnce) return;
+
+    const src = shouldLoop
+      ? "/assets/carnival/sfx/witch.mp3"
+      : "/assets/carnival/sfx/creepsong.mp3";
+    const audio = new Audio(src);
+    audio.preload = "auto";
+    audio.loop = shouldLoop;
+    audio.volume = 0.75;
+    audio.play().catch(() => {});
+    return () => {
+      audio.pause();
+      audio.currentTime = 0;
+    };
+  }, [playingCrank, mode]);
+
+  useEffect(() => {
     if (!playingCrank) return;
     const t = window.setTimeout(() => {
       setFadingOut(true);

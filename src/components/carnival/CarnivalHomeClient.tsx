@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Snowfall from "react-snowfall";
 import { AnimatePresence, motion } from "motion/react";
 import { Volume2, VolumeX } from "lucide-react";
+import { workshopAudio } from "@/lib/workshopAudio";
 import { SplitFlapText } from "@/components/carnival/SplitFlapText";
 import { CarnivalGate } from "@/components/carnival/CarnivalGate";
 import { CarnivalHero } from "@/components/carnival/CarnivalHero";
@@ -47,6 +48,13 @@ export function CarnivalHomeClient() {
     if (typeof window !== "undefined" && sessionStorage.getItem("carnival_behind_msg") === "1") {
       sessionStorage.removeItem("carnival_behind_msg");
       setShowBehindMsg(true);
+      const witchAudio = new Audio("/assets/carnival/sfx/witch.mp3");
+      witchAudio.volume = 0.75;
+      witchAudio.play().catch(() => {});
+    }
+    if (typeof window !== "undefined") {
+      const preloadCreep = new Audio("/assets/carnival/sfx/creepsong.mp3");
+      preloadCreep.preload = "auto";
     }
     return () => {
       if (fadeTimerRef.current) window.clearInterval(fadeTimerRef.current);
@@ -122,6 +130,7 @@ export function CarnivalHomeClient() {
       .play()
       .then(() => {
         setSoundPlaying(true);
+        workshopAudio.setEnabled(true);
         fadeAudioTo(TARGET_VOLUME);
       })
       .catch(() => {
@@ -133,6 +142,7 @@ export function CarnivalHomeClient() {
     const audio = audioRef.current;
     if (!audio) return;
     if (soundPlaying) {
+      workshopAudio.setEnabled(false);
       fadeAudioTo(0, () => {
         audio.pause();
         setSoundPlaying(false);
