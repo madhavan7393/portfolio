@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { SplitFlapText } from "@/components/carnival/SplitFlapText";
+import { workshopAudio } from "@/lib/workshopAudio";
 
 export default function NotFound() {
   const router = useRouter();
@@ -11,6 +12,7 @@ export default function NotFound() {
   const [playingCrank, setPlayingCrank] = useState(false);
   const [fadingOut, setFadingOut] = useState(false);
   const [headHovered, setHeadHovered] = useState(false);
+  const sfxAudioRef = React.useRef<{ stop: () => void; src: string; loop: boolean } | null>(null);
 
   useEffect(() => {
     if (!headHovered) return;
@@ -36,16 +38,28 @@ export default function NotFound() {
     const src = shouldLoop
       ? "/assets/carnival/sfx/witch.mp3"
       : "/assets/carnival/sfx/creepsong.mp3";
-    const audio = new Audio(src);
-    audio.preload = "auto";
-    audio.loop = shouldLoop;
-    audio.volume = 0.75;
-    audio.play().catch(() => {});
-    return () => {
-      audio.pause();
-      audio.currentTime = 0;
-    };
+
+    const current = sfxAudioRef.current;
+    if (current && current.src === src && current.loop === shouldLoop) {
+      return;
+    }
+
+    if (current) {
+      current.stop();
+    }
+
+    const handle = workshopAudio.playSfx(src, { loop: shouldLoop, volume: 0.75 });
+    sfxAudioRef.current = { stop: handle.stop, src, loop: shouldLoop };
   }, [playingCrank, mode]);
+
+  useEffect(() => {
+    return () => {
+      if (sfxAudioRef.current) {
+        sfxAudioRef.current.stop();
+        sfxAudioRef.current = null;
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (!playingCrank) return;
@@ -70,7 +84,7 @@ export default function NotFound() {
   return (
     <main
       onClick={() => {
-        if (mode === "escaped") {
+        if (mode === "escaped" || mode === "default") {
           setFadingOut(true);
         } else if (!playingCrank) {
           setPlayingCrank(true);
@@ -81,7 +95,7 @@ export default function NotFound() {
       aria-label="Return to homepage"
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") {
-          if (mode === "escaped") {
+          if (mode === "escaped" || mode === "default") {
             setFadingOut(true);
           } else if (!playingCrank) {
             setPlayingCrank(true);
@@ -90,34 +104,6 @@ export default function NotFound() {
       }}
       className="relative flex min-h-[100dvh] w-full flex-col items-center justify-between overflow-hidden bg-[#060505] text-[#EAE0D2] px-5 py-8 sm:py-10 select-none cursor-pointer"
     >
-      {playingCrank && (
-        <audio
-          src="/assets/carnival/Insidious1.mp3"
-          autoPlay
-          ref={(el) => {
-            if (el) el.volume = 0.5;
-          }}
-        />
-      )}
-      {mode === "escaped" && !fadingOut && (
-        <audio
-          src="/assets/carnival/Insidious2.mp3"
-          autoPlay
-          ref={(el) => {
-            if (el) {
-              el.volume = 0.5;
-              el.play().catch(() => {
-                const resume = () => {
-                  el.play().catch(() => {});
-                  window.removeEventListener("pointerdown", resume);
-                };
-                window.addEventListener("pointerdown", resume, { once: true });
-              });
-            }
-          }}
-        />
-      )}
-
       {playingCrank && (
         <motion.div
           initial={{ opacity: 0, scale: 1.24 }}

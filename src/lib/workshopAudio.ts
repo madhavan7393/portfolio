@@ -11,6 +11,8 @@ class WorkshopAudioEngine {
   private compressor: DynamicsCompressorNode | null = null;
   private enabled = false;
   private ambientNodes: { stop: () => void } | null = null;
+  private sfxRaw = new Map<string, ArrayBuffer>();
+  private sfxBuffers = new Map<string, AudioBuffer>();
 
   private ensureContext(): AudioContext | null {
     if (typeof window === "undefined") return null;
@@ -420,9 +422,81 @@ class WorkshopAudioEngine {
     const dest = this.compressor ?? ctx.destination;
     noise.connect(filter);
     filter.connect(gain);
-    gain.connect(ctx.destination);
+    gain.connect(dest);
     noise.start(now);
     noise.stop(now + dur);
+  }
+
+  /** Preload audio files into memory on site load for zero-delay playback */
+  public preloadSfx(urls: string[]): void {
+    if (typeof window === "undefined") return;
+    for (const url of urls) {
+      if (this.sfxRaw.has(url) || this.sfxBuffers.has(url)) continue;
+      fetch(url)
+        .then((r) => (r.ok ? r.arrayBuffer() : null))
+        .then((buf) => {
+          if (!buf) return;
+          this.sfxRaw.set(url, buf);
+          if (this.ctx) {
+            this.ctx
+              .decodeAudioData(buf.slice(0))
+              .then((decoded) => this.sfxBuffers.set(url, decoded))
+              .catch(() => {});
+          }
+        })
+        .catch(() => {});
+    }
+  }
+
+  /** Play a preloaded SFX buffer immediately (falls back to HTMLAudioElement on cold load) */
+  public playSfx(
+    url: string,
+    options: { loop?: boolean; volume?: number } = {}
+  ): { stop: () => void } {
+    const { loop = false, volume = 0.75 } = options;
+    const ctx = this.ensureContext();
+    const cached = this.sfxBuffers.get(url);
+
+    if (ctx && cached) {
+      const source = ctx.createBufferSource();
+      source.buffer = cached;
+      source.loop = loop;
+      const gain = ctx.createGain();
+      gain.gain.value = volume;
+      source.connect(gain);
+      gain.connect(ctx.destination);
+      source.start(0);
+      return {
+        stop: () => {
+          try {
+            source.stop();
+          } catch {
+            // ignore
+          }
+        },
+      };
+    }
+
+    // Decode raw buffer in background for next play if available
+    const raw = this.sfxRaw.get(url);
+    if (ctx && raw && !this.sfxBuffers.has(url)) {
+      ctx
+        .decodeAudioData(raw.slice(0))
+        .then((decoded) => this.sfxBuffers.set(url, decoded))
+        .catch(() => {});
+    }
+
+    const audio = new Audio(url);
+    audio.preload = "auto";
+    audio.loop = loop;
+    audio.volume = volume;
+    audio.play().catch(() => {});
+    return {
+      stop: () => {
+        audio.pause();
+        audio.currentTime = 0;
+      },
+    };
   }
 }
 

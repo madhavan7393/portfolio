@@ -52,10 +52,10 @@ export function CarnivalHomeClient() {
       witchAudio.volume = 0.75;
       witchAudio.play().catch(() => {});
     }
-    if (typeof window !== "undefined") {
-      const preloadCreep = new Audio("/assets/carnival/sfx/creepsong.mp3");
-      preloadCreep.preload = "auto";
-    }
+    workshopAudio.preloadSfx([
+      "/assets/carnival/sfx/creepsong.mp3",
+      "/assets/carnival/sfx/witch.mp3",
+    ]);
     return () => {
       if (fadeTimerRef.current) window.clearInterval(fadeTimerRef.current);
     };
